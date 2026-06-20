@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>智绘工坊 — AI柔性制造产业服务平台</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Syne', 'Noto Sans SC', 'sans-serif'],
+            body: ['Noto Sans SC', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50:  '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              300: '#93c5fd',
+              400: '#60a5fa',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e3a8a',
+              900: '#1e3a5a',
+              950: '#0c1a3d',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* ============ 全局基础 ============ */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Noto Sans SC', sans-serif; color: #0f172a; overflow-x: hidden; }
+
+    /* ============ 自定义滚动条 ============ */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #93c5fd; border-radius: 3px; }
+
+    /* ============ 导航栏毛玻璃 ============ */
+    .nav-glass {
+      background: rgba(255,255,255,0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(148,163,184,0.18);
+      transition: box-shadow .3s ease;
+    }
+    .nav-glass.scrolled { box-shadow: 0 4px 24px rgba(0,0,0,0.06); }
+
+    /* ============ 滚动入场动画 ============ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1);
+    }
+    .reveal.active { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: .1s; }
+    .reveal-delay-2 { transition-delay: .2s; }
+    .reveal-delay-3 { transition-delay: .3s; }
+    .reveal-delay-4 { transition-delay: .4s; }
+    .reveal-delay-5 { transition-delay: .5s; }
+    .reveal-delay-6 { transition-delay: .6s; }
+
+    /* ============ 卡片悬浮 ============ */
+    .card-hover {
+      transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 40px rgba(37,99,235,0.12);
+    }
+
+    /* ============ 表格行悬浮 ============ */
+    .table-hover-row tbody tr { transition: background .2s ease; }
+    .table-hover-row tbody tr:hover { background: #eff6ff; }
+
+    /* ============ 流程图动画 ============ */
+    .flow-step {
+      opacity: 0;
+      transform: scale(.85);
+      animation: flowReveal .6s ease forwards;
+    }
+    @keyframes flowReveal {
+      to { opacity: 1; transform: scale(1); }
+    }
+    .flow-arrow {
+      opacity: 0;
+      animation: arrowFade .4s ease forwards;
+    }
+    @keyframes arrowFade {
+      to { opacity: 1; }
+    }
+    .flow-pulse {
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50%      { transform: scale(1.08); opacity: .85; }
+    }
+
+    /* ============ 脉冲光点 ============ */
+    .dot-pulse {
+      animation: dotPulse 3s ease-in-out infinite;
+    }
+    @keyframes dotPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(37,99,235,.4); }
+      50%      { box-shadow: 0 0 0 12px rgba(37,99,235,0); }
+    }
+
+    /* ============ 星级 ============ */
+    .star-on  { color: #f59e0b; }
+    .star-off { color: #cbd5e1; }
+
+    /* ============ Hero 粒子 Canvas ============ */
+    #hero-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    /* ============ Section Divider ============ */
+    .section-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #bfdbfe, transparent);
+    }
+
+    /* ============ 开发者卡片闪光 ============ */
+    .dev-glow {
+      position: relative;
+      overflow: hidden;
+    }
+    .dev-glow::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: conic-gradient(from 0deg, transparent, rgba(37,99,235,.15), transparent 30%);
+      animation: devSpin 6s linear infinite;
+      z-index: 0;
+    }
+    @keyframes devSpin {
+      to { transform: rotate(360deg); }
+    }
+    .dev-glow-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ============ 导航链接下划线动效 ============ */
+    .nav-link { position: relative; }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: #2563eb;
+      transition: width .3s ease;
+    }
+    .nav-link:hover::after,
+    .nav-link.active::after { width: 100%; }
+
+    /* ============ 数字计数 ============ */
+    .counter { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-white font-body">
+
+<!-- ================================================================ -->
+<!--                        固定导航栏                                -->
+<!-- ================================================================ -->
+<nav id="navbar" class="nav-glass fixed top-0 left-0 right-0 z-50">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+    <!-- Logo -->
+    <a href="#hero" class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center">
+        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <span class="font-display font-bold text-brand-800 text-lg tracking-tight">智绘工坊</span>
+    </a>
+    <!-- Desktop Nav -->
+    <div class="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-600">
+      <a href="#pain" class="nav-link hover:text-brand-600">行业痛点</a>
+      <a href="#solution" class="nav-link hover:text-brand-600">解决方案</a>
+      <a href="#market" class="nav-link hover:text-brand-600">市场分析</a>
+      <a href="#flow" class="nav-link hover:text-brand-600">全链路流程</a>
+      <a href="#tech" class="nav-link hover:text-brand-600">核心技术</a>
+      <a href="#moat" class="nav-link hover:text-brand-600">技术护城河</a>
+      <a href="#business" class="nav-link hover:text-brand-600">商业模式</a>
+      <a href="#developer" class="nav-link hover:text-brand-600 text-brand-600 font-bold">开发者</a>
+    </div>
+    <!-- Mobile Hamburger -->
+    <button id="menuBtn" class="lg:hidden text-slate-700" onclick="document.getElementById('mobileMenu').classList.toggle('hidden')">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+  </div>
+  <!-- Mobile Menu -->
+  <div id="mobileMenu" class="hidden lg:hidden bg-white border-t border-slate-100 px-4 pb-4 text-sm">
+    <a href="#pain" class="block py-2 text-slate-600">行业痛点</a>
+    <a href="#solution" class="block py-2 text-slate-600">解决方案</a>
+    <a href="#market" class="block py-2 text-slate-600">市场分析</a>
+    <a href="#flow" class="block py-2 text-slate-600">全链路流程</a>
+    <a href="#tech" class="block py-2 text-slate-600">核心技术</a>
+    <a href="#moat" class="block py-2 text-slate-600">技术护城河</a>
+    <a href="#business" class="block py-2 text-slate-600">商业模式</a>
+    <a href="#developer" class="block py-2 text-brand-600 font-bold">开发者</a>
+  </div>
+</nav>
+
+<!-- ================================================================ -->
+<!-- 模块1：首屏 Banner                                                 -->
+<!-- ================================================================ -->
+<section id="hero" class="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-brand-950 via-brand-900 to-brand-800">
+  <!-- 粒子 Canvas -->
+  <canvas id="hero-canvas"></canvas>
+  <!-- 渐变叠加 -->
+  <div class="absolute inset-0 bg-gradient-to-t from-brand-950/80 via-transparent to-transparent z-[1]"></div>
+  <!-- 内容 -->
+  <div class="relative z-10 text-center px-4 max-w-4xl mx-auto">
+    <!-- 副标题 -->
+    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-brand-200 text-sm mb-8 backdrop-blur">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 dot-pulse"></span>
+      AI柔性制造产业服务平台
+    </div>
+    <!-- 项目名称 -->
+    <h1 class="font-display font-extrabold text-white text-5xl sm:text-6xl md:text-7xl tracking-tight mb-6 leading-tight">
+      智绘工坊
+    </h1>
+    <!-- Slogan -->
+    <p class="text-brand-200 text-xl sm:text-2xl font-light mb-8 leading-relaxed">
+      让每一个有价值的想法，<br class="hidden sm:block">都能被精确量化、高效制造
+    </p>
+    <!-- 说明 -->
+    <p class="text-brand-300/80 text-base sm:text-lg max-w-2xl mx-auto mb-10 leading-relaxed">
+      AI驱动从创意到成品的全链路数字化柔性制造平台<br>
+      解决中小电商卖家打样难、起订量高、交付周期长的行业痛点
+    </p>
+    <!-- CTA -->
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+      <a href="#solution" class="px-8 py-3 rounded-full bg-brand-600 text-white font-semibold text-sm hover:bg-brand-500 transition-colors shadow-lg shadow-brand-600/30">
+        了解解决方案
+      </a>
+      <a href="#flow" class="px-8 py-3 rounded-full bg-white/10 text-white font-semibold text-sm border border-white/20 hover:bg-white/20 transition-colors backdrop-blur">
+        查看全链路流程
+      </a>
+    </div>
+  </div>
+  <!-- 底部渐隐 -->
+  <div class="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white to-transparent z-10"></div>
+</section>
+
+<!-- ================================================================ -->
+<!-- 模块2：行业痛点                                                    -->
+<!-- ================================================================ -->
+<section id="pain" class="py-24 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- 标题 -->
+    <div class="text-center mb-16 reveal">
+      <span class="inline-block text-brand-600 font-mono text-xs tracking-widest uppercase mb-3">Industry Pain Points</span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900">行业核心痛点</h2>
+      <p class="text-slate-500 mt-3 max-w-xl mx-auto">供需两端长期存在信息断层、效率低下、成本高企的结构性矛盾</p>
+    </div>
+    <!-- 双栏 -->
+    <div class="grid md:grid-cols-2 gap-8">
+      <!-- 需求端 -->
+      <div class="reveal">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center">
+            <svg class="w-5 h-5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <h3 class="text-xl font-bold text-slate-800">需求端 — 中小电商卖家</h3>
+        </div>
+        <div class="space-y-4">
+          <div class="card-hover bg-white border border-slate-100 rounded-xl p-5 shadow-sm border-l-4 border-l-red-400">
+            <h4 class="font-semibold text-slate-800 mb-1">打样成本高、周期长</h4>
+            <p class="text-sm text-slate-500">传统开模费用数万元，小批量打样周期长达 2-4 周</p>
+          </div>
+          <div class="card-hover bg-white border border-slate-100 rounded-xl p-5 shadow-sm border-l-4 border-l-red-400">
+            <h4 class="font-semibold text-slate-800 mb-1">起订量门槛高</h4>
+            <p class="text-sm text-slate-500">工厂普遍要求 <strong class="text-slate-700">500 件+</strong> 起订，中小卖家难以承受</p>
+          </div>
+          <div class="card-hover bg-white border border-slate-100 rounded-xl p-5 shadow-sm border-l-4 border-l-red-400">
+            <h4 class="font-semibold text-slate-800 mb-1">设计与生产脱节</h4>
+            <p class="text-sm text-slate-500">创意无法精确转化为工程参数，反复沟通效率极低</p>
+          </div>
+          <div class="card-hover bg-white border border-slate-100 rounded-xl p-5 shadow-sm border-l-4 border-l-red-400">
+            <h4 class="font-semibold text-slate-800 mb-1">品控困难</h4>
+            <p class="text-sm text-slate-500">异地生产质量不稳定，缺乏有效质检手段</p>
+          </div>
+        </div>
+      </div>
+      <!-- 供给端 -->
+      <div class="reveal reveal-delay-2">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 rounded-lg bg-amber-50 flex items-center justify-center">
+            <svg class="w-5 h-5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20h20"/><path d="M5 20V8l7-5 7 5v12"/><path d="M9 20v-4h6v4"/><path d="M9 12h.01M15 12h.01"/></svg>
+          </div>
+          <h3 class="text-xl font-bold text-slate-800">供给端 — 源头工厂</h3>
+        </div>
+        <div class="space-y-4">
+          <div class="card-hover bg-white border border-slate-100 rounded-xl p-5 shadow-sm border-l-4 border-l-amber-400">
+            <h4 class="font-semibold text-slate-800 mb-1">产能利用率不足</h4>
+            <p class="text-sm text-slate-500">中小工厂平均产能利用率仅 <strong class="text-slate-700">60%</strong>，大量设备闲置</p>
+          </div>
+          <div class="card-hover bg-white border border-slate-100 rounded-xl p-5 shadow-sm border-l-4 border-l-amber-400">
+            <h4 class="font-semibold text-slate-800 mb-1">订单获取困难</h4>
+            <p class="text-sm text-slate-500">缺乏稳定的小单快反客户渠道，依赖传统贸易商</p>
+          </div>
+          <div class="card-hover bg-white border border-slate-100 rounded-xl p-5 shadow-sm border-l-4 border-l-amber-400">
+            <h4 class="font-semibold text-slate-800 mb-1">数字化程度低</h4>
+            <p class="text-sm text-slate-500">人工排产效率低，设备互联率不足 <strong class="text-slate-700">20%</strong></p>
+          </div>
+          <div class="card-hover bg-white border border-slate-100 rounded-xl p-5 shadow-sm border-l-4 border-l-amber-400">
+            <h4 class="font-semibold text-slate-800 mb-1">利润空间持续压缩</h4>
+            <p class="text-sm text-slate-500">原材料上涨、人工成本攀升，传统代工利润微薄</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ================================================================ -->
+<!-- 模块3：解决方案与核心价值                                          -->
+<!-- ================================================================ -->
+<section id="solution" class="py-24 bg-slate-50/60">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16 reveal">
+      <span class="inline-block text-brand-600 font-mono text-xs tracking-widest uppercase mb-3">Solutions &amp; Value</span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900">解决方案与核心价值</h2>
+      <p class="text-slate-500 mt-3 max-w-xl mx-auto">平台定位：中立第三方，不做生产、不做贸易，只做连接与赋能</p>
+    </div>
+    <div class="grid md:grid-cols-3 gap-8">
+      <!-- 卖家端 -->
+      <div class="reveal card-hover bg-white rounded-2xl p-8 border border-slate-100 shadow-sm text-center">
+        <div class="w-14 h-14 rounded-xl bg-brand-50 flex items-center justify-center mx-auto mb-5">
+          <svg class="w-7 h-7 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+        </div>
+        <h3 class="text-lg font-bold text-slate-800 mb-3">卖家端价值</h3>
+        <ul class="text-sm text-slate-500 space-y-2 text-left">
+          <li class="flex items-start gap-2"><span class="text-brand-500 mt-0.5">✓</span>创意→产品一站式转化</li>
+          <li class="flex items-start gap-2"><span class="text-brand-500 mt-0.5">✓</span>最低 <strong>1 件起订</strong>，极致柔性</li>
+          <li class="flex items-start gap-2"><span class="text-brand-500 mt-0.5">✓</span>交付周期缩短至 <strong>3-7 天</strong></li>
+          <li class="flex items-start gap-2"><span class="text-brand-500 mt-0.5">✓</span>AI 视觉质检保障品质</li>
+        </ul>
+      </div>
+      <!-- 工厂端 -->
+      <div class="reveal reveal-delay-1 card-hover bg-white rounded-2xl p-8 border border-slate-100 shadow-sm text-center">
+        <div class="w-14 h-14 rounded-xl bg-emerald-50 flex items-center justify-center mx-auto mb-5">
+          <svg class="w-7 h-7 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20h20M5 20V8l7-5 7 5v12"/><path d="M9 20v-4h6v4"/><circle cx="12" cy="12" r="2"/></svg>
+        </div>
+        <h3 class="text-lg font-bold text-slate-800 mb-3">工厂端价值</h3>
+        <ul class="text-sm text-slate-500 space-y-2 text-left">
+          <li class="flex items-start gap-2"><span class="text-emerald-500 mt-0.5">✓</span>智能排产，产能利用率提升 <strong>30%+</strong></li>
+          <li class="flex items-start gap-2"><span class="text-emerald-500 mt-0.5">✓</span>工艺指令直连设备</li>
+          <li class="flex items-start gap-2"><span class="text-emerald-500 mt-0.5">✓</span>订单自动导入，降低获客成本</li>
+          <li class="flex items-start gap-2"><span class="text-emerald-500 mt-0.5">✓</span>数字化改造赋能升级</li>
+        </ul>
+      </div>
+      <!-- 行业端 -->
+      <div class="reveal reveal-delay-2 card-hover bg-white rounded-2xl p-8 border border-slate-100 shadow-sm text-center">
+        <div class="w-14 h-14 rounded-xl bg-violet-50 flex items-center justify-center mx-auto mb-5">
+          <svg class="w-7 h-7 text-violet-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        </div>
+        <h3 class="text-lg font-bold text-slate-800 mb-3">行业端价值</h3>
+        <ul class="text-sm text-slate-500 space-y-2 text-left">
+          <li class="flex items-start gap-2"><span class="text-violet-500 mt-0.5">✓</span>构建中立第三方基础设施</li>
+          <li class="flex items-start gap-2"><span class="text-violet-500 mt-0.5">✓</span>推动制造业数字化转型</li>
+          <li class="flex items-start gap-2"><span class="text-violet-500 mt-0.5">✓</span>缩短供应链层级，降低交易成本</li>
+          <li class="flex items-start gap-2"><span class="text-violet-500 mt-0.5">✓</span>按需制造，减少库存浪费</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ================================================================ -->
+<!-- 模块4：市场分析                                                    -->
+<!-- ================================================================ -->
+<section id="market" class="py-24 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16 reveal">
+      <span class="inline-block text-brand-600 font-mono text-xs tracking-widest uppercase mb-3">Market Analysis</span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900">市场分析</h2>
+    </div>
+    <!-- 三列关键数据 -->
+    <div class="grid sm:grid-cols-3 gap-6 mb-12">
+      <div class="reveal text-center p-6 bg-brand-50 rounded-2xl">
+        <p class="font-mono text-3xl font-bold text-brand-700 counter" data-target="4200">0</p>
+        <p class="text-sm text-slate-500 mt-1">柔性制造市场规模（亿元）</p>
+      </div>
+      <div class="reveal reveal-delay-1 text-center p-6 bg-brand-50 rounded-2xl">
+        <p class="font-mono text-3xl font-bold text-brand-700 counter" data-target="3000">0</p>
+        <p class="text-sm text-slate-500 mt-1">中小电商卖家（万家）</p>
+      </div>
+      <div class="reveal reveal-delay-2 text-center p-6 bg-brand-50 rounded-2xl">
+        <p class="font-mono text-3xl font-bold text-brand-700">25%+</p>
+        <p class="text-sm text-slate-500 mt-1">定制化市场年复合增速</p>
+      </div>
+    </div>
+    <!-- 竞品对比表 -->
+    <div class="reveal overflow-x-auto">
+      <h3 class="text-lg font-bold text-slate-800 mb-4 text-center">现有方案 vs 智绘工坊</h3>
+      <table class="table-hover-row w-full text-sm border border-slate-200 rounded-xl overflow-hidden">
+        <thead>
+          <tr class="bg-brand-600 text-white">
+            <th class="py-3 px-4 text-left font-medium">维度</th>
+            <th class="py-3 px-4 text-center font-medium">1688</th>
+            <th class="py-3 px-4 text-center font-medium">AI生图工具</th>
+            <th class="py-3 px-4 text-center font-medium">传统供应链</th>
+            <th class="py-3 px-4 text-center font-medium bg-brand-700">智绘工坊</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <tr><td class="py-3 px-4 font-medium">设计→生产</td><td class="text-center">✗</td><td class="text-center">仅出图</td><td class="text-center">人工对接</td><td class="text-center font-bold text-brand-600">全链路AI</td></tr>
+          <tr><td class="py-3 px-4 font-medium">最低起订</td><td class="text-center">500+</td><td class="text-center">—</td><td class="text-center">1000+</td><td class="text-center font-bold text-brand-600">1件</td></tr>
+          <tr><td class="py-3 px-4 font-medium">交付周期</td><td class="text-center">15-30天</td><td class="text-center">—</td><td class="text-center">30-60天</td><td class="text-center font-bold text-brand-600">3-7天</td></tr>
+          <tr><td class="py-3 px-4 font-medium">AI品控</td><td class="text-center">✗</td><td class="text-center">✗</td><td class="text-center">弱</td><td class="text-center font-bold text-brand-600">边缘视觉</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ================================================================ -->
+<!-- 模块5：全链路流程                                                  -->
+<!-- ================================================================ -->
+<section id="flow" class="py-24 bg-slate-50/60 overflow-hidden">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16 reveal">
+      <span class="inline-block text-brand-600 font-mono text-xs tracking-widest uppercase mb-3">Full-chain Process</span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900">全链路闭环流程</h2>
+      <p class="text-slate-500 mt-3">从创意输入到成品交付，7 步全自动闭环</p>
+    </div>
+    <!-- 横向流程 -->
+    <div id="flowContainer" class="overflow-x-auto pb-4">
+      <div class="flex items-center justify-start lg:justify-center gap-0 min-w-[900px] lg:min-w-0">
+        <!-- Step 1 -->
+        <div class="flow-step flex flex-col items-center text-center w-28" style="animation-delay:0s">
+          <div class="w-14 h-14 rounded-2xl bg-brand-100 flex items-center justify-center mb-3 flow-pulse">
+            <svg class="w-7 h-7 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          </div>
+          <p class="text-xs font-semibold text-slate-700">卖家输入<br>创意</p>
+        </div>
+        <!-- Arrow 1 -->
+        <div class="flow-arrow flex-shrink-0 px-1" style="animation-delay:0.4s">
+          <svg class="w-8 h-8 text-brand-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>
+        <!-- Step 2 -->
+        <div class="flow-step flex flex-col items-center text-center w-28" style="animation-delay:0.6s">
+          <div class="w-14 h-14 rounded-2xl bg-brand-100 flex items-center justify-center mb-3 flow-pulse" style="animation-delay:0.3s">
+            <svg class="w-7 h-7 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10H12V2z"/><path d="M20.24 7.76A10 10 0 0 0 12 2v10h10a10 10 0 0 0-1.76-4.24z"/></svg>
+          </div>
+          <p class="text-xs font-semibold text-slate-700">AI量化<br>需求</p>
+        </div>
+        <!-- Arrow 2 -->
+        <div class="flow-arrow flex-shrink-0 px-1" style="animation-delay:1s">
+          <svg class="w-8 h-8 text-brand-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>
+        <!-- Step 3 -->
+        <div class="flow-step flex flex-col items-center text-center w-28" style="animation-delay:1.2s">
+          <div class="w-14 h-14 rounded-2xl bg-brand-100 flex items-center justify-center mb-3 flow-pulse" style="animation-delay:0.6s">
+            <svg class="w-7 h-7 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          </div>
+          <p class="text-xs font-semibold text-slate-700">AI生成<br>工程图纸</p>
+        </div>
+        <!-- Arrow 3 -->
+        <div class="flow-arrow flex-shrink-0 px-1" style="animation-delay:1.6s">
+          <svg class="w-8 h-8 text-brand-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>
+        <!-- Step 4 -->
+        <div class="flow-step flex flex-col items-center text-center w-28" style="animation-delay:1.8s">
+          <div class="w-14 h-14 rounded-2xl bg-brand-100 flex items-center justify-center mb-3 flow-pulse" style="animation-delay:0.9s">
+            <svg class="w-7 h-7 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          </div>
+          <p class="text-xs font-semibold text-slate-700">智能匹配<br>工厂</p>
+        </div>
+        <!-- Arrow 4 -->
+        <div class="flow-arrow flex-shrink-0 px-1" style="animation-delay:2.2s">
+          <svg class="w-8 h-8 text-brand-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>
+        <!-- Step 5 -->
+        <div class="flow-step flex flex-col items-center text-center w-28" style="animation-delay:2.4s">
+          <div class="w-14 h-14 rounded-2xl bg-brand-100 flex items-center justify-center mb-3 flow-pulse" style="animation-delay:1.2s">
+            <svg class="w-7 h-7 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          </div>
+          <p class="text-xs font-semibold text-slate-700">工艺指令<br>直连设备</p>
+        </div>
+        <!-- Arrow 5 -->
+        <div class="flow-arrow flex-shrink-0 px-1" style="animation-delay:2.8s">
+          <svg class="w-8 h-8 text-brand-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>
+        <!-- Step 6 -->
+        <div class="flow-step flex flex-col items-center text-center w-28" style="animation-delay:3s">
+          <div class="w-14 h-14 rounded-2xl bg-brand-100 flex items-center justify-center mb-3 flow-pulse" style="animation-delay:1.5s">
+            <svg class="w-7 h-7 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </div>
+          <p class="text-xs font-semibold text-slate-700">边缘视觉<br>质检</p>
+        </div>
+        <!-- Arrow 6 -->
+        <div class="flow-arrow flex-shrink-0 px-1" style="animation-delay:3.4s">
+          <svg class="w-8 h-8 text-brand-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>
+        <!-- Step 7 -->
+        <div class="flow-step flex flex-col items-center text-center w-28" style="animation-delay:3.6s">
+          <div class="w-14 h-14 rounded-2xl bg-emerald-100 flex items-center justify-center mb-3 flow-pulse" style="animation-delay:1.8s">
+            <svg class="w-7 h-7 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+          </div>
+          <p class="text-xs font-semibold text-slate-700">生产<br>交付</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ================================================================ -->
+<!-- 模块6：三大核心技术引擎                                            -->
+<!-- ================================================================ -->
+<section id="tech" class="py-24 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16 reveal">
+      <span class="inline-block text-brand-600 font-mono text-xs tracking-widest uppercase mb-3">Core Tech Engines</span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900">三大核心技术引擎</h2>
+    </div>
+    <!-- 三引擎卡片 -->
+    <div class="grid md:grid-cols-3 gap-8 mb-16">
+      <div class="reveal card-hover bg-white rounded-2xl p-8 border border-slate-100 shadow-sm border-t-4 border-t-brand-500">
+        <div class="w-12 h-12 rounded-xl bg-brand-50 flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10H12V2z"/><path d="M20.24 7.76A10 10 0 0 0 12 2v10h10a10 10 0 0 0-1.76-4.24z"/></svg>
+        </div>
+        <h3 class="text-lg font-bold text-slate-800 mb-2">创意量化引擎</h3>
+        <p class="text-sm text-slate-500 leading-relaxed">将创意图片/文字转化为标准化工程参数，包括材质、尺寸、工艺、颜色等维度的精确量化</p>
+      </div>
+      <div class="reveal reveal-delay-1 card-hover bg-white rounded-2xl p-8 border border-slate-100 shadow-sm border-t-4 border-t-emerald-500">
+        <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        </div>
+        <h3 class="text-lg font-bold text-slate-800 mb-2">智能工艺编程引擎</h3>
+        <p class="text-sm text-slate-500 leading-relaxed">自动生成适配不同设备的 CNC/G-code 工艺指令，支持 3D 打印、激光切割、CNC 加工等多工艺</p>
+      </div>
+      <div class="reveal reveal-delay-2 card-hover bg-white rounded-2xl p-8 border border-slate-100 shadow-sm border-t-4 border-t-violet-500">
+        <div class="w-12 h-12 rounded-xl bg-violet-50 flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-violet-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        </div>
+        <h3 class="text-lg font-bold text-slate-800 mb-2">柔性制造调度引擎</h3>
+        <p class="text-sm text-slate-500 leading-relaxed">基于实时产能、设备状态、物流距离的智能订单分配与排产优化</p>
+      </div>
+    </div>
+    <!-- 技术架构表 -->
+    <div class="reveal">
+      <h3 class="text-lg font-bold text-slate-800 mb-4 text-center">四层技术架构</h3>
+      <table class="table-hover-row w-full text-sm border border-slate-200 rounded-xl overflow-hidden">
+        <thead><tr class="bg-slate-800 text-white"><th class="py-3 px-5 text-left font-medium w-32">层级</th><th class="py-3 px-5 text-left font-medium">核心技术</th></tr></thead>
+        <tbody class="divide-y divide-slate-100">
+          <tr><td class="py-3 px-5 font-semibold text-brand-600">应用层</td><td class="py-3 px-5">Web端卖家工作台、工厂管理后台、移动端小程序</td></tr>
+          <tr><td class="py-3 px-5 font-semibold text-brand-600">平台层</td><td class="py-3 px-5">AI量化引擎、工艺知识图谱、智能调度算法、质量预测模型</td></tr>
+          <tr><td class="py-3 px-5 font-semibold text-brand-600">边缘层</td><td class="py-3 px-5">边缘视觉质检节点、设备数据采集网关、实时通信中间件</td></tr>
+          <tr><td class="py-3 px-5 font-semibold text-brand-600">设备层</td><td class="py-3 px-5">CNC 加工中心、3D 打印集群、激光切割机、智能仓储系统</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ================================================================ -->
+<!-- 模块7：业务品类规划                                                -->
+<!-- ================================================================ -->
+<section id="category" class="py-24 bg-slate-50/60">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-12 reveal">
+      <span class="inline-block text-brand-600 font-mono text-xs tracking-widest uppercase mb-3">Category Roadmap</span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900">业务品类规划</h2>
+    </div>
+    <div class="reveal overflow-x-auto">
+      <table class="table-hover-row w-full text-sm border border-slate-200 rounded-xl overflow-hidden bg-white">
+        <thead><tr class="bg-brand-600 text-white"><th class="py-3 px-5 text-left font-medium">阶段</th><th class="py-3 px-5 text-left font-medium">核心品类</th><th class="py-3 px-5 text-center font-medium">技术难度</th></tr></thead>
+        <tbody class="divide-y divide-slate-100">
+          <tr><td class="py-3 px-5 font-semibold">MVP 验证期</td><td class="py-3 px-5">定制手机壳、亚克力摆件、金属铭牌</td><td class="py-3 px-5 text-center"><span class="star-on">★</span><span class="star-off">★</span><span class="star-off">★</span></td></tr>
+          <tr><td class="py-3 px-5 font-semibold">品类拓展期</td><td class="py-3 px-5">定制家具配件、文创产品、包装礼盒</td><td class="py-3 px-5 text-center"><span class="star-on">★★</span><span class="star-off">★</span></td></tr>
+          <tr><td class="py-3 px-5 font-semibold">成熟扩展期</td><td class="py-3 px-5">电子外壳、汽车改装件、医疗器械配件</td><td class="py-3 px-5 text-center"><span class="star-on">★★★</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ================================================================ -->
+<!-- 模块8：五大核心竞争优势 + 竞品对比                                  -->
+<!-- ================================================================ -->
+<section id="advantage" class="py-24 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16 reveal">
+      <span class="inline-block text-brand-600 font-mono text-xs tracking-widest uppercase mb-3">Competitive Advantages</span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900">五大核心竞争优势</h2>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-6 mb-16">
+      <div class="reveal card-hover bg-brand-50 rounded-xl p-6 text-center">
+        <div class="text-2xl font-display font-bold text-brand-600 mb-2">01</div>
+        <h4 class="font-semibold text-slate-800 mb-1">全链路数字化闭环</h4>
+        <p class="text-xs text-slate-500">从创意到交付全数字化，消除信息断层</p>
+      </div>
+      <div class="reveal reveal-delay-1 card-hover bg-brand-50 rounded-xl p-6 text-center">
+        <div class="text-2xl font-display font-bold text-brand-600 mb-2">02</div>
+        <h4 class="font-semibold text-slate-800 mb-1">AI 柔性排产</h4>
+        <p class="text-xs text-slate-500">智能订单分配与动态排产优化</p>
+      </div>
+      <div class="reveal reveal-delay-2 card-hover bg-brand-50 rounded-xl p-6 text-center">
+        <div class="text-2xl font-display font-bold text-brand-600 mb-2">03</div>
+        <h4 class="font-semibold text-slate-800 mb-1">中立第三方</h4>
+        <p class="text-xs text-slate-500">非竞争关系，上下游均信任</p>
+      </div>
+      <div class="reveal reveal-delay-3 card-hover bg-brand-50 rounded-xl p-6 text-center">
+        <div class="text-2xl font-display font-bold text-brand-600 mb-2">04</div>
+        <h4 class="font-semibold text-slate-800 mb-1">1 件起订</h4>
+        <p class="text-xs text-slate-500">极致柔性，打破传统起订量壁垒</p>
+      </div>
+      <div class="reveal reveal-delay-4 card-hover bg-brand-50 rounded-xl p-6 text-center">
+        <div class="text-2xl font-display font-bold text-brand-600 mb-2">05</div>
+        <h4 class="font-semibold text-slate-800 mb-1">边缘视觉品控</h4>
+        <p class="text-xs text-slate-500">AI 实时质检，品质全程可追溯</p>
+      </div>
+    </div>
+    <!-- 竞品对比 -->
+    <div class="reveal">
+      <h3 class="text-lg font-bold text-slate-800 mb-4 text-center">竞品全景对比</h3>
+      <div class="overflow-x-auto">
+        <table class="table-hover-row w-full text-sm border border-slate-200 rounded-xl overflow-hidden">
+          <thead><tr class="bg-slate-800 text-white">
+            <th class="py-3 px-4 text-left font-medium">维度</th>
+            <th class="py-3 px-4 text-center font-medium">1688</th>
+            <th class="py-3 px-4 text-center font-medium">AI生图工具</th>
+            <th class="py-3 px-4 text-center font-medium">平台供应链</th>
+            <th class="py-3 px-4 text-center font-medium">自有工厂</th>
+            <th class="py-3 px-4 text-center font-medium bg-brand-700">智绘工坊</th>
+          </tr></thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr><td class="py-3 px-4 font-medium">创意→生产</td><td class="text-center">✗</td><td class="text-center">△</td><td class="text-center">✗</td><td class="text-center">✗</td><td class="text-center text-emerald-600 font-bold">✓</td></tr>
+            <tr><td class="py-3 px-4 font-medium">柔性起订</td><td class="text-center">✗</td><td class="text-center">—</td><td class="text-center">△</td><td class="text-center">△</td><td class="text-center text-emerald-600 font-bold">✓</td></tr>
+            <tr><td class="py-3 px-4 font-medium">智能品控</td><td class="text-center">✗</td><td class="text-center">—</td><td class="text-center">✗</td><td class="text-center">△</td><td class="text-center text-emerald-600 font-bold">✓</td></tr>
+            <tr><td class="py-3 px-4 font-medium">工艺匹配</td><td class="text-center">✗</td><td class="text-center">✗</td><td class="text-center">✗</td><td class="text-center">△</td><td class="text-center text-emerald-600 font-bold">✓</td></tr>
+            <tr><td class="py-3 px-4 font-medium">数据驱动</td><td class="text-center">△</td><td class="text-center">△</td><td class="text-center">△</td><td class="text-center">✗</td><td class="text-center text-emerald-600 font-bold">✓</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ================================================================ -->
+<!-- 模块9：核心技术护城河                                              -->
+<!-- ================================================================ -->
+<section id="moat" class="py-24 bg-slate-50/60">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16 reveal">
+      <span class="inline-block text-brand-600 font-mono text-xs tracking-widest uppercase mb-3">Tech Moat</span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900">六大核心技术护城河</h2>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- 1 -->
+      <div class="reveal card-hover bg-white rounded-2xl p-7 border border-slate-100 shadow-sm">
+        <div class="w-10 h-10 rounded-lg bg-brand-100 flex items-center justify-center mb-4">
+          <svg class="w-5 h-5 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/><path d="M21 3v5h-5"/></svg>
+        </div>
+        <h4 class="font-bold text-slate-800 mb-1">数据飞轮</h4>
+        <p class="text-sm text-slate-500">生产数据持续反哺 AI 模型，平台使用越多、模型越精准</p>
+      </div>
+      <!-- 2 -->
+      <div class="reveal reveal-delay-1 card-hover bg-white rounded-2xl p-7 border border-slate-100 shadow-sm">
+        <div class="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center mb-4">
+          <svg class="w-5 h-5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+        </div>
+        <h4 class="font-bold text-slate-800 mb-1">技术研发</h4>
+        <p class="text-sm text-slate-500">多模态 AI 与工业 know-how 深度耦合，技术门槛高</p>
+      </div>
+      <!-- 3 -->
+      <div class="reveal reveal-delay-2 card-hover bg-white rounded-2xl p-7 border border-slate-100 shadow-sm">
+        <div class="w-10 h-10 rounded-lg bg-violet-100 flex items-center justify-center mb-4">
+          <svg class="w-5 h-5 text-violet-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+        </div>
+        <h4 class="font-bold text-slate-800 mb-1">供应链网络</h4>
+        <p class="text-sm text-slate-500">优质工厂资源网络效应，先发优势形成正向循环</p>
+      </div>
+      <!-- 4 -->
+      <div class="reveal card-hover bg-white rounded-2xl p-7 border border-slate-100 shadow-sm">
+        <div class="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center mb-4">
+          <svg class="w-5 h-5 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        </div>
+        <h4 class="font-bold text-slate-800 mb-1">行业经验</h4>
+        <p class="text-sm text-slate-500">跨品类工艺知识图谱持续积累，经验壁垒不可复制</p>
+      </div>
+      <!-- 5 -->
+      <div class="reveal reveal-delay-1 card-hover bg-white rounded-2xl p-7 border border-slate-100 shadow-sm">
+        <div class="w-10 h-10 rounded-lg bg-rose-100 flex items-center justify-center mb-4">
+          <svg class="w-5 h-5 text-rose-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h4 class="font-bold text-slate-800 mb-1">中立信任</h4>
+        <p class="text-sm text-slate-500">平台模式不做生产、不做贸易，上下游均无利益冲突</p>
+      </div>
+      <!-- 6 -->
+      <div class="reveal reveal-delay-2 card-hover bg-white rounded-2xl p-7 border border-slate-100 shadow-sm">
+        <div class="w-10 h-10 rounded-lg bg-cyan-100 flex items-center justify-center mb-4">
+          <svg class="w-5 h-5 text-cyan-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </div>
+        <h4 class="font-bold text-slate-800 mb-1">用户粘性</h4>
+        <p class="text-sm text-slate-500">创意资产沉淀在平台，用户迁移成本高</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ================================================================ -->
+<!-- 模块10：商业模式与盈利模型                                         -->
+<!-- ================================================================ -->
+<section id="business" class="py-24 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16 reveal">
+      <span class="inline-block text-brand-600 font-mono text-xs tracking-widest uppercase mb-3">Business Model</span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900">商业模式与盈利模型</h2>
+    </div>
+    <!-- 客户细分 -->
+    <div class="reveal flex flex-wrap justify-center gap-4 mb-12">
+      <span class="px-4 py-2 bg-brand-50 text-brand-700 rounded-full text-sm font-medium">中小电商卖家</span>
+      <span class="px-4 py-2 bg-brand-50 text-brand-700 rounded-full text-sm font-medium">独立设计师 / 创作者</span>
+      <span class="px-4 py-2 bg-brand-50 text-brand-700 rounded-full text-sm font-medium">品牌方</span>
+      <span class="px-4 py-2 bg-brand-50 text-brand-700 rounded-full text-sm font-medium">源头工厂</span>
+    </div>
+    <!-- 三大收入来源 -->
+    <div class="grid md:grid-cols-3 gap-8">
+      <div class="reveal card-hover bg-gradient-to-br from-brand-50 to-white rounded-2xl p-8 border border-brand-100 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-brand-600 flex items-center justify-center mx-auto mb-5">
+          <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        </div>
+        <h3 class="text-lg font-bold text-slate-800 mb-2">SaaS 订阅</h3>
+        <p class="text-sm text-slate-500">卖家工作台按月/年订阅收费<br>基础版 / 专业版 / 企业版</p>
+      </div>
+      <div class="reveal reveal-delay-1 card-hover bg-gradient-to-br from-emerald-50 to-white rounded-2xl p-8 border border-emerald-100 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-emerald-600 flex items-center justify-center mx-auto mb-5">
+          <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <h3 class="text-lg font-bold text-slate-800 mb-2">工厂技术服务费</h3>
+        <p class="text-sm text-slate-500">每笔订单收取 <strong>5%-15%</strong> 流水技术服务费<br>按品类和金额阶梯定价</p>
+      </div>
+      <div class="reveal reveal-delay-2 card-hover bg-gradient-to-br from-violet-50 to-white rounded-2xl p-8 border border-violet-100 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-violet-600 flex items-center justify-center mx-auto mb-5">
+          <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        </div>
+        <h3 class="text-lg font-bold text-slate-800 mb-2">硬件套件租售</h3>
+        <p class="text-sm text-slate-500">边缘质检设备、数据采集网关等硬件<br>支持租用或购买</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ================================================================ -->
+<!-- 模块11：平台三阶段演进路线                                         -->
+<!-- ================================================================ -->
+<section id="evolution" class="py-24 bg-slate-50/60">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16 reveal">
+      <span class="inline-block text-brand-600 font-mono text-xs tracking-widest uppercase mb-3">Platform Evolution</span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900">平台三阶段演进路线</h2>
+    </div>
+    <div class="grid md:grid-cols-3 gap-8">
+      <!-- Phase 1 -->
+      <div class="reveal relative">
+        <div class="bg-white rounded-2xl p-8 border border-slate-100 shadow-sm h-full">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-8 h-8 rounded-full bg-brand-100 text-brand-600 font-display font-bold flex items-center justify-center text-sm">1</span>
+            <h3 class="font-bold text-slate-800">半自动阶段</h3>
+          </div>
+          <ul class="text-sm text-slate-500 space-y-2">
+            <li class="flex items-start gap-2"><span class="text-brand-400">•</span>AI 辅助设计转化</li>
+            <li class="flex items-start gap-2"><span class="text-brand-400">•</span>人工审核确认机制</li>
+            <li class="flex items-start gap-2"><span class="text-brand-400">•</span>标准化工艺模板库</li>
+          </ul>
+        </div>
+      </div>
+      <!-- Phase 2 -->
+      <div class="reveal reveal-delay-1 relative">
+        <div class="bg-white rounded-2xl p-8 border border-slate-100 shadow-sm h-full">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 font-display font-bold flex items-center justify-center text-sm">2</span>
+            <h3 class="font-bold text-slate-800">全自动阶段</h3>
+          </div>
+          <ul class="text-sm text-slate-500 space-y-2">
+            <li class="flex items-start gap-2"><span class="text-emerald-400">•</span>端到端 AI 驱动</li>
+            <li class="flex items-start gap-2"><span class="text-emerald-400">•</span>创意到生产指令全自动化</li>
+            <li class="flex items-start gap-2"><span class="text-emerald-400">•</span>无人值守订单流转</li>
+          </ul>
+        </div>
+      </div>
+      <!-- Phase 3 -->
+      <div class="reveal reveal-delay-2 relative">
+        <div class="bg-white rounded-2xl p-8 border border-slate-100 shadow-sm h-full">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-8 h-8 rounded-full bg-violet-100 text-violet-600 font-display font-bold flex items-center justify-center text-sm">3</span>
+            <h3 class="font-bold text-slate-800">智能化阶段</h3>
+          </div>
+          <ul class="text-sm text-slate-500 space-y-2">
+            <li class="flex items-start gap-2"><span class="text-violet-400">•</span>自学习系统持续进化</li>
+            <li class="flex items-start gap-2"><span class="text-violet-400">•</span>工艺参数自优化</li>
+            <li class="flex items-start gap-2"><span class="text-violet-400">•</span>预测性生产与主动调度</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ================================================================ -->
+<!-- 模块12：落地实施规划                                               -->
+<!-- ================================================================ -->
+<section id="plan" class="py-24 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16 reveal">
+      <span class="inline-block text-brand-600 font-mono text-xs tracking-widest uppercase mb-3">Implementation Plan</span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900">落地实施规划</h2>
+    </div>
+    <div class="reveal overflow-x-auto mb-12">
+      <table class="table-hover-row w-full text-sm border border-slate-200 rounded-xl overflow-hidden">
+        <thead><tr class="bg-brand-600 text-white">
+          <th class="py-3 px-4 text-left font-medium">阶段</th>
+          <th class="py-3 px-4 text-left font-medium">周期</th>
+          <th class="py-3 px-4 text-left font-medium">核心任务</th>
+          <th class="py-3 px-4 text-left font-medium">里程碑</th>
+          <th class="py-3 px-4 text-left font-medium">验证指标</th>
+        </tr></thead>
+        <tbody class="divide-y divide-slate-100">
+          <tr>
+            <td class="py-3 px-4 font-semibold text-brand-600">技术验证期</td>
+            <td class="py-3 px-4">0-6 月</td>
+            <td class="py-3 px-4">核心算法开发、MVP 上线</td>
+            <td class="py-3 px-4">100+ 种子用户</td>
+            <td class="py-3 px-4">设计转化率 <strong>&gt;60%</strong></td>
+          </tr>
+          <tr>
+            <td class="py-3 px-4 font-semibold text-emerald-600">小规模落地期</td>
+            <td class="py-3 px-4">6-18 月</td>
+            <td class="py-3 px-4">接入 10+ 工厂、品类拓展</td>
+            <td class="py-3 px-4">月订单 1000+</td>
+            <td class="py-3 px-4">客户复购率 <strong>&gt;40%</strong></td>
+          </tr>
+          <tr>
+            <td class="py-3 px-4 font-semibold text-violet-600">扩展复制期</td>
+            <td class="py-3 px-4">18-36 月</td>
+            <td class="py-3 px-4">多城市复制、品类全覆盖</td>
+            <td class="py-3 px-4">月 GMV 破千万</td>
+            <td class="py-3 px-4">工厂利用率 <strong>&gt;85%</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <!-- 冷启动策略 -->
+    <div class="reveal grid md:grid-cols-2 gap-8">
+      <div class="bg-brand-50 rounded-2xl p-6">
+        <h4 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
+          <svg class="w-5 h-5 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          卖家冷启动策略
+        </h4>
+        <ul class="text-sm text-slate-600 space-y-1.5">
+          <li>• 联合电商社群 KOL 推广，精准触达目标用户</li>
+          <li>• 提供首批免费打样，降低试用门槛</li>
+          <li>• 打造爆款案例，以案例驱动口碑传播</li>
+        </ul>
+      </div>
+      <div class="bg-emerald-50 rounded-2xl p-6">
+        <h4 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
+          <svg class="w-5 h-5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20h20M5 20V8l7-5 7 5v12"/><path d="M9 20v-4h6v4"/></svg>
+          工厂冷启动策略
+        </h4>
+        <ul class="text-sm text-slate-600 space-y-1.5">
+          <li>• 低服务费吸引优质工厂首批入驻</li>
+          <li>• 提供免费数字化改造补贴</li>
+          <li>• 以稳定订单流绑定长期合作关系</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ================================================================ -->
+<!-- 模块13：风险识别与应对                                             -->
+<!-- ================================================================ -->
+<section id="risk" class="py-24 bg-slate-50/60">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16 reveal">
+      <span class="inline-block text-brand-600 font-mono text-xs tracking-widest uppercase mb-3">Risk Management</span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900">风险识别与应对</h2>
+    </div>
+    <div class="reveal overflow-x-auto">
+      <table class="table-hover-row w-full text-sm border border-slate-200 rounded-xl overflow-hidden bg-white">
+        <thead><tr class="bg-slate-800 text-white">
+          <th class="py-3 px-4 text-left font-medium">风险类型</th>
+          <th class="py-3 px-4 text-left font-medium">风险描述</th>
+          <th class="py-3 px-4 text-center font-medium">等级</th>
+          <th class="py-3 px-4 text-left font-medium">应对策略</th>
+        </tr></thead>
+        <tbody class="divide-y divide-slate-100">
+          <tr>
+            <td class="py-3 px-4 font-semibold">技术风险</td>
+            <td class="py-3 px-4">AI 量化精度不足</td>
+            <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded text-xs bg-amber-100 text-amber-700 font-medium">中</span></td>
+            <td class="py-3 px-4">持续迭代模型 + 人工校准机制</td>
+          </tr>
+          <tr>
+            <td class="py-3 px-4 font-semibold">市场风险</td>
+            <td class="py-3 px-4">市场教育成本高</td>
+            <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded text-xs bg-amber-100 text-amber-700 font-medium">中</span></td>
+            <td class="py-3 px-4">从高需求痛点品类切入，案例驱动</td>
+          </tr>
+          <tr>
+            <td class="py-3 px-4 font-semibold">竞争风险</td>
+            <td class="py-3 px-4">大厂入局模仿</td>
+            <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded text-xs bg-red-100 text-red-700 font-medium">高</span></td>
+            <td class="py-3 px-4">快速构建数据壁垒与供应链网络</td>
+          </tr>
+          <tr>
+            <td class="py-3 px-4 font-semibold">品控风险</td>
+            <td class="py-3 px-4">交付质量不稳定</td>
+            <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded text-xs bg-amber-100 text-amber-700 font-medium">中</span></td>
+            <td class="py-3 px-4">边缘视觉质检 + 标准化工艺包</td>
+          </tr>
+          <tr>
+            <td class="py-3 px-4 font-semibold">跳单风险</td>
+            <td class="py-3 px-4">供需绕开平台交易</td>
+            <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded text-xs bg-amber-100 text-amber-700 font-medium">中</span></td>
+            <td class="py-3 px-4">增值服务绑定 + 信用体系构建</td>
+          </tr>
+          <tr>
+            <td class="py-3 px-4 font-semibold">知识产权风险</td>
+            <td class="py-3 px-4">创意设计被侵权</td>
+            <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded text-xs bg-red-100 text-red-700 font-medium">高</span></td>
+            <td class="py-3 px-4">区块链存证 + 水印技术 + 法律保障</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ================================================================ -->
+<!-- 模块14：社会价值与长期愿景                                         -->
+<!-- ================================================================ -->
+<section id="vision" class="py-24 bg-white">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16 reveal">
+      <span class="inline-block text-brand-600 font-mono text-xs tracking-widest uppercase mb-3">Vision</span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900">社会价值与长期愿景</h2>
+    </div>
+    <div class="grid sm:grid-cols-2 gap-8 mb-16">
+      <div class="reveal card-hover flex items-start gap-4 p-6 bg-slate-50 rounded-2xl">
+        <div class="w-10 h-10 rounded-lg bg-brand-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+          <svg class="w-5 h-5 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20h20M5 20V8l7-5 7 5v12"/><path d="M9 20v-4h6v4"/></svg>
+        </div>
+        <div>
+          <h4 class="font-bold text-slate-800 mb-1">赋能中小制造企业</h4>
+          <p class="text-sm text-slate-500">帮助中小工厂获得数字化能力，提升生产效率与竞争力</p>
+        </div>
+      </div>
+      <div class="reveal reveal-delay-1 card-hover flex items-start gap-4 p-6 bg-slate-50 rounded-2xl">
+        <div class="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+          <svg class="w-5 h-5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div>
+          <h4 class="font-bold text-slate-800 mb-1">创造新型就业</h4>
+          <p class="text-sm text-slate-500">催生 AI 工艺师、数字质检员等新岗位，推动就业结构升级</p>
+        </div>
+      </div>
+      <div class="reveal card-hover flex items-start gap-4 p-6 bg-slate-50 rounded-2xl">
+        <div class="w-10 h-10 rounded-lg bg-violet-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+          <svg class="w-5 h-5 text-violet-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        </div>
+        <div>
+          <h4 class="font-bold text-slate-800 mb-1">推动绿色制造</h4>
+          <p class="text-sm text-slate-500">按需生产，大幅减少库存浪费和过度生产带来的环境负担</p>
+        </div>
+      </div>
+      <div class="reveal reveal-delay-1 card-hover flex items-start gap-4 p-6 bg-slate-50 rounded-2xl">
+        <div class="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+          <svg class="w-5 h-5 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <div>
+          <h4 class="font-bold text-slate-800 mb-1">助力国货创新</h4>
+          <p class="text-sm text-slate-500">降低创新门槛，让更多中小品牌实现从 0 到 1 的产品创新</p>
+        </div>
+      </div>
+    </div>
+    <!-- 愿景 -->
+    <div class="reveal text-center bg-gradient-to-br from-brand-950 to-brand-800 rounded-3xl p-12 text-white">
+      <h3 class="font-display text-2xl sm:text-3xl font-bold mb-4">长期愿景</h3>
+      <p class="text-brand-200 text-lg max-w-2xl mx-auto leading-relaxed">
+        成为全球领先的 AI 柔性制造产业基础设施平台<br>
+        让创意无界，让制造无限
+      </p>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ================================================================ -->
+<!-- 开发者信息（重点突出）                                              -->
+<!-- ================================================================ -->
+<section id="developer" class="py-24 bg-gradient-to-br from-brand-950 via-brand-900 to-brand-800 relative overflow-hidden">
+  <!-- 背景装饰 -->
+  <div class="absolute inset-0 opacity-10">
+    <div class="absolute top-10 left-10 w-64 h-64 rounded-full bg-brand-400 blur-3xl"></div>
+    <div class="absolute bottom-10 right-10 w-80 h-80 rounded-full bg-brand-300 blur-3xl"></div>
+  </div>
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <div class="text-center mb-12">
+      <span class="inline-block text-brand-300 font-mono text-xs tracking-widest uppercase mb-3">Developer</span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-white">开发者</h2>
+    </div>
+    <!-- 开发者卡片 -->
+    <div class="dev-glow rounded-3xl p-1">
+      <div class="dev-glow-inner bg-white rounded-3xl p-8 sm:p-12 text-center">
+        <!-- 头像占位 -->
+        <div class="w-20 h-20 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center mx-auto mb-6 shadow-lg shadow-brand-500/30">
+          <span class="text-white font-display font-bold text-2xl">W</span>
+        </div>
+        <h3 class="text-2xl font-bold text-slate-900 mb-2">威维</h3>
+        <p class="text-brand-600 font-medium text-sm mb-6">全栈开发者 </p>
+        <!-- 联系方式 -->
+        <div class="flex flex-col items-center gap-4">
+          <a href="mailto:ljw1335647838@outlook.com" class="inline-flex items-center gap-2 px-6 py-3 bg-brand-600 text-white rounded-full text-sm font-medium hover:bg-brand-700 transition-colors shadow-lg shadow-brand-600/25">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="M22 6l-10 7L2 6"/></svg>
+            ljw1335647838@outlook.com
+          </a>
+          <p class="text-slate-400 text-xs mt-2">欢迎技术交流、商务合作与投资咨询</p>
+        </div>
+        <!-- 分隔 -->
+        <div class="my-8 border-t border-slate-100"></div>
+        <!-- 合作邀请 -->
+        <div class="bg-brand-50 rounded-2xl p-6 text-left">
+          <h4 class="font-bold text-brand-800 mb-3 text-center">欢迎合作交流</h4>
+          <div class="grid sm:grid-cols-2 gap-3 text-sm text-slate-600">
+            <div class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-brand-400 flex-shrink-0"></span>
+              技术合作与联合开发
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-brand-400 flex-shrink-0"></span>
+              产业资源对接
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-brand-400 flex-shrink-0"></span>
+              投资与战略咨询
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-brand-400 flex-shrink-0"></span>
+              工厂合作入驻
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<!-- Footer                                                            -->
+<!-- ================================================================ -->
+<footer class="bg-slate-950 text-slate-400 py-12">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-md bg-brand-600 flex items-center justify-center">
+          <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <span class="font-display font-bold text-white text-sm">智绘工坊</span>
+      </div>
+      <div class="text-center sm:text-right text-xs">
+        <p>开发者：<strong class="text-white">威维</strong> &nbsp;|&nbsp; <a href="mailto:ljw1335647838@outlook.com" class="hover:text-white transition-colors">ljw1335647838@outlook.com</a></p>
+        <p class="mt-1">&copy; 2024-2025 智绘工坊 ZhiHui Workshop. All Rights Reserved.</p>
+        <p class="mt-0.5 text-slate-500">本站所有内容受著作权法保护，未经授权禁止复制、转载或使用</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ================================================================ -->
+<!-- JavaScript                                                        -->
+<!-- ================================================================ -->
+<script>
+(function(){
+  'use strict';
+
+  /* -------- 1. 导航栏滚动阴影 -------- */
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 30);
+  }, { passive: true });
+
+  /* -------- 2. 手机菜单点击关闭 -------- */
+  document.querySelectorAll('#mobileMenu a').forEach(link => {
+    link.addEventListener('click', () => {
+      document.getElementById('mobileMenu').classList.add('hidden');
+    });
+  });
+
+  /* -------- 3. 滚动入场动画 (Intersection Observer) -------- */
+  const reveals = document.querySelectorAll('.reveal');
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('active');
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  reveals.forEach(el => revealObserver.observe(el));
+
+  /* -------- 4. 数字计数动画 -------- */
+  const counters = document.querySelectorAll('.counter');
+  const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const el = entry.target;
+        const target = parseInt(el.dataset.target, 10);
+        let current = 0;
+        const step = Math.ceil(target / 60);
+        const timer = setInterval(() => {
+          current += step;
+          if (current >= target) {
+            current = target;
+            clearInterval(timer);
+          }
+          el.textContent = current.toLocaleString();
+        }, 25);
+        counterObserver.unobserve(el);
+      }
+    });
+  }, { threshold: 0.5 });
+  counters.forEach(el => counterObserver.observe(el));
+
+  /* -------- 5. 导航高亮当前板块 -------- */
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-link');
+  const sectionObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        navLinks.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+        });
+      }
+    });
+  }, { threshold: 0.3, rootMargin: '-80px 0px -50% 0px' });
+  sections.forEach(s => sectionObserver.observe(s));
+
+  /* -------- 6. Hero Canvas 粒子/网络动画 -------- */
+  const canvas = document.getElementById('hero-canvas');
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    let w, h, particles = [];
+    const PARTICLE_COUNT = 80;
+    const MAX_DIST = 140;
+
+    function resize() {
+      w = canvas.width = canvas.offsetWidth;
+      h = canvas.height = canvas.offsetHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * w;
+        this.y = Math.random() * h;
+        this.vx = (Math.random() - 0.5) * 0.5;
+        this.vy = (Math.random() - 0.5) * 0.5;
+        this.r = Math.random() * 2 + 0.5;
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        if (this.x < 0 || this.x > w) this.vx *= -1;
+        if (this.y < 0 || this.y > h) this.vy *= -1;
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(147,197,253,0.6)';
+        ctx.fill();
+      }
+    }
+
+    for (let i = 0; i < PARTICLE_COUNT; i++) particles.push(new Particle());
+
+    function animate() {
+      ctx.clearRect(0, 0, w, h);
+      particles.forEach(p => { p.update(); p.draw(); });
+      // 连线
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < MAX_DIST) {
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.strokeStyle = `rgba(147,197,253,${0.15 * (1 - dist / MAX_DIST)})`;
+            ctx.lineWidth = 0.6;
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+    animate();
+  }
+
+})();
+</script>
+
+</body>
+</html>
