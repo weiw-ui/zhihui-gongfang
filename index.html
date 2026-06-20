@@ -1,1259 +1,1817 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="scroll-smooth">
+<html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>智绘工坊 — AI柔性制造产业服务平台</title>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            display: ['Syne', 'Noto Sans SC', 'sans-serif'],
-            body: ['Noto Sans SC', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            brand: {
-              50:  '#eff6ff',
-              100: '#dbeafe',
-              200: '#bfdbfe',
-              300: '#93c5fd',
-              400: '#60a5fa',
-              500: '#3b82f6',
-              600: '#2563eb',
-              700: '#1d4ed8',
-              800: '#1e3a8a',
-              900: '#1e3a5a',
-              950: '#0c1a3d',
-            }
-          }
-        }
-      }
-    }
-  </script>
-  <style>
-    /* ============ 全局基础 ============ */
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body { font-family: 'Noto Sans SC', sans-serif; color: #0f172a; overflow-x: hidden; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智绘工坊 - 小微企业电商小批量定制创意落地平台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ==================== CSS RESET & ROOT ==================== */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --primary:#1565C0;
+  --primary-light:#42A5F5;
+  --primary-dark:#0D47A1;
+  --primary-glow:rgba(21,101,192,0.15);
+  --accent:#00BFA5;
+  --accent-light:#64FFDA;
+  --bg:#F5F7FA;
+  --bg-white:#FFFFFF;
+  --surface:#EDF1F7;
+  --surface-hover:#E3E9F0;
+  --text-primary:#1A2332;
+  --text-secondary:#546E7A;
+  --text-muted:#90A4AE;
+  --border:#DDE3EB;
+  --border-light:#EEF2F7;
+  --danger:#EF5350;
+  --warning:#FFA726;
+  --success:#66BB6A;
+  --shadow-sm:0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md:0 4px 16px rgba(0,0,0,0.08);
+  --shadow-lg:0 8px 32px rgba(0,0,0,0.12);
+  --shadow-xl:0 16px 48px rgba(0,0,0,0.16);
+  --radius:8px;
+  --radius-lg:12px;
+  --radius-xl:16px;
+  --font-sans:'Noto Sans SC',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+  --transition:all 0.25s cubic-bezier(0.4,0,0.2,1);
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text-primary);line-height:1.6;overflow-x:hidden}
+a{text-decoration:none;color:inherit}
+button{font-family:inherit;cursor:pointer;border:none;outline:none}
+input,textarea,select{font-family:inherit;outline:none;border:none}
+img{max-width:100%;display:block}
+.container{max-width:1200px;margin:0 auto;padding:0 24px}
 
-    /* ============ 自定义滚动条 ============ */
-    ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-track { background: #f1f5f9; }
-    ::-webkit-scrollbar-thumb { background: #93c5fd; border-radius: 3px; }
+/* ==================== SCROLLBAR ==================== */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--surface)}
+::-webkit-scrollbar-thumb{background:var(--primary-light);border-radius:3px}
 
-    /* ============ 导航栏毛玻璃 ============ */
-    .nav-glass {
-      background: rgba(255,255,255,0.82);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid rgba(148,163,184,0.18);
-      transition: box-shadow .3s ease;
-    }
-    .nav-glass.scrolled { box-shadow: 0 4px 24px rgba(0,0,0,0.06); }
+/* ==================== LOADING OVERLAY ==================== */
+#loading-overlay{
+  position:fixed;inset:0;background:var(--bg-white);z-index:10000;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:opacity 0.5s ease,visibility 0.5s ease;
+}
+#loading-overlay.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.loader-ring{
+  width:48px;height:48px;border:3px solid var(--surface);
+  border-top-color:var(--primary);border-radius:50%;
+  animation:spin 0.8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-text{margin-top:16px;font-size:14px;color:var(--text-muted);font-weight:500;letter-spacing:0.5px}
 
-    /* ============ 滚动入场动画 ============ */
-    .reveal {
-      opacity: 0;
-      transform: translateY(32px);
-      transition: opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1);
-    }
-    .reveal.active { opacity: 1; transform: translateY(0); }
-    .reveal-delay-1 { transition-delay: .1s; }
-    .reveal-delay-2 { transition-delay: .2s; }
-    .reveal-delay-3 { transition-delay: .3s; }
-    .reveal-delay-4 { transition-delay: .4s; }
-    .reveal-delay-5 { transition-delay: .5s; }
-    .reveal-delay-6 { transition-delay: .6s; }
+/* ==================== HEADER / NAV ==================== */
+.header{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  background:rgba(255,255,255,0.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border-light);
+  transition:var(--transition);
+}
+.header.scrolled{box-shadow:var(--shadow-sm)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+.nav-logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;color:var(--primary)}
+.nav-logo svg{width:32px;height:32px}
+.nav-links{display:flex;align-items:center;gap:28px;list-style:none}
+.nav-links a{font-size:14px;font-weight:500;color:var(--text-secondary);transition:var(--transition);position:relative}
+.nav-links a:hover,.nav-links a.active{color:var(--primary)}
+.nav-links a::after{
+  content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;
+  background:var(--primary);transition:var(--transition);border-radius:1px;
+}
+.nav-links a:hover::after,.nav-links a.active::after{width:100%}
+.nav-cta{
+  padding:8px 20px;background:var(--primary);color:#fff;border-radius:var(--radius);
+  font-size:13px;font-weight:600;transition:var(--transition);
+}
+.nav-cta:hover{background:var(--primary-dark);transform:translateY(-1px);box-shadow:0 4px 12px rgba(21,101,192,0.3)}
+.nav-mobile{display:none;background:none;font-size:24px;color:var(--text-primary)}
 
-    /* ============ 卡片悬浮 ============ */
-    .card-hover {
-      transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s ease;
-    }
-    .card-hover:hover {
-      transform: translateY(-6px);
-      box-shadow: 0 12px 40px rgba(37,99,235,0.12);
-    }
+/* ==================== HERO ==================== */
+.hero{
+  padding:120px 0 80px;background:linear-gradient(135deg,#F8FAFF 0%,#EDF2FA 50%,#F5F7FA 100%);
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;top:-200px;right:-200px;width:600px;height:600px;
+  background:radial-gradient(circle,rgba(21,101,192,0.06) 0%,transparent 70%);
+  border-radius:50%;
+}
+.hero::after{
+  content:'';position:absolute;bottom:-100px;left:-100px;width:400px;height:400px;
+  background:radial-gradient(circle,rgba(0,191,165,0.05) 0%,transparent 70%);
+  border-radius:50%;
+}
+.hero-content{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 14px;background:var(--primary-glow);border-radius:20px;
+  font-size:12px;font-weight:600;color:var(--primary);margin-bottom:20px;
+}
+.hero-badge::before{content:'';width:6px;height:6px;background:var(--primary);border-radius:50%;animation:pulse-dot 2s ease infinite}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:0.4}}
+.hero h1{font-size:44px;font-weight:900;line-height:1.25;margin-bottom:16px;color:var(--text-primary)}
+.hero h1 span{color:var(--primary)}
+.hero-desc{font-size:16px;color:var(--text-secondary);line-height:1.8;margin-bottom:32px;max-width:480px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+.btn-primary{
+  padding:14px 32px;background:var(--primary);color:#fff;border-radius:var(--radius);
+  font-size:15px;font-weight:600;transition:var(--transition);display:inline-flex;align-items:center;gap:8px;
+}
+.btn-primary:hover{background:var(--primary-dark);transform:translateY(-2px);box-shadow:0 8px 24px rgba(21,101,192,0.25)}
+.btn-outline{
+  padding:14px 32px;background:transparent;color:var(--primary);
+  border:1.5px solid var(--primary);border-radius:var(--radius);
+  font-size:15px;font-weight:600;transition:var(--transition);
+}
+.btn-outline:hover{background:var(--primary-glow);transform:translateY(-2px)}
+.hero-stats{display:flex;gap:32px;margin-top:40px}
+.stat-item{text-align:center}
+.stat-num{font-size:28px;font-weight:900;color:var(--primary);font-family:var(--font-mono)}
+.stat-label{font-size:12px;color:var(--text-muted);margin-top:4px}
+.hero-visual{position:relative;display:flex;align-items:center;justify-content:center}
+.hero-canvas{
+  width:100%;max-width:480px;aspect-ratio:4/3;
+  background:var(--bg-white);border-radius:var(--radius-xl);
+  border:1px solid var(--border-light);box-shadow:var(--shadow-lg);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.hero-canvas-grid{
+  position:absolute;inset:0;
+  background-image:linear-gradient(var(--border-light) 1px,transparent 1px),
+                    linear-gradient(90deg,var(--border-light) 1px,transparent 1px);
+  background-size:20px 20px;
+}
+.hero-canvas-model{
+  position:relative;z-index:1;font-size:80px;opacity:0.6;
+  animation:float-model 4s ease-in-out infinite;
+}
+@keyframes float-model{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+.hero-canvas-label{
+  position:absolute;bottom:16px;right:16px;z-index:2;
+  padding:4px 10px;background:var(--primary);color:#fff;border-radius:4px;
+  font-size:11px;font-family:var(--font-mono);font-weight:500;
+}
 
-    /* ============ 表格行悬浮 ============ */
-    .table-hover-row tbody tr { transition: background .2s ease; }
-    .table-hover-row tbody tr:hover { background: #eff6ff; }
+/* ==================== SECTION COMMON ==================== */
+.section{padding:80px 0}
+.section-header{text-align:center;margin-bottom:48px}
+.section-tag{
+  display:inline-block;padding:4px 12px;background:var(--primary-glow);
+  border-radius:12px;font-size:12px;font-weight:600;color:var(--primary);
+  margin-bottom:12px;letter-spacing:0.5px;
+}
+.section-title{font-size:32px;font-weight:800;margin-bottom:12px}
+.section-subtitle{font-size:15px;color:var(--text-secondary);max-width:560px;margin:0 auto}
+.section-dark{background:var(--text-primary);color:#fff}
+.section-alt{background:var(--surface)}
 
-    /* ============ 流程图动画 ============ */
-    .flow-step {
-      opacity: 0;
-      transform: scale(.85);
-      animation: flowReveal .6s ease forwards;
-    }
-    @keyframes flowReveal {
-      to { opacity: 1; transform: scale(1); }
-    }
-    .flow-arrow {
-      opacity: 0;
-      animation: arrowFade .4s ease forwards;
-    }
-    @keyframes arrowFade {
-      to { opacity: 1; }
-    }
-    .flow-pulse {
-      animation: pulse 2s ease-in-out infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50%      { transform: scale(1.08); opacity: .85; }
-    }
+/* ==================== CORE INPUT MODULE ==================== */
+.input-module{background:var(--bg-white)}
+.input-tabs{display:flex;gap:4px;margin-bottom:32px;background:var(--surface);border-radius:var(--radius);padding:4px;width:fit-content;margin-left:auto;margin-right:auto}
+.input-tab{
+  padding:10px 24px;border-radius:6px;font-size:14px;font-weight:500;
+  color:var(--text-secondary);background:transparent;transition:var(--transition);
+}
+.input-tab.active{background:var(--bg-white);color:var(--primary);box-shadow:var(--shadow-sm)}
+.input-tab:hover:not(.active){color:var(--text-primary)}
+.input-panels{position:relative;min-height:360px}
+.input-panel{
+  display:none;animation:fadeIn 0.3s ease;
+}
+.input-panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.text-input-area{
+  width:100%;min-height:200px;padding:20px;
+  background:var(--surface);border:2px solid transparent;
+  border-radius:var(--radius-lg);font-size:15px;line-height:1.8;
+  resize:vertical;transition:var(--transition);
+}
+.text-input-area:focus{border-color:var(--primary-light);background:var(--bg-white)}
+.text-input-area::placeholder{color:var(--text-muted)}
+.input-helpers{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.helper-chip{
+  padding:6px 14px;background:var(--surface);border-radius:20px;
+  font-size:12px;color:var(--text-secondary);cursor:pointer;transition:var(--transition);
+}
+.helper-chip:hover{background:var(--primary-glow);color:var(--primary)}
 
-    /* ============ 脉冲光点 ============ */
-    .dot-pulse {
-      animation: dotPulse 3s ease-in-out infinite;
-    }
-    @keyframes dotPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(37,99,235,.4); }
-      50%      { box-shadow: 0 0 0 12px rgba(37,99,235,0); }
-    }
+/* Voice Panel */
+.voice-panel-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:280px}
+.voice-btn{
+  width:100px;height:100px;border-radius:50%;
+  background:linear-gradient(135deg,var(--primary),var(--primary-light));
+  color:#fff;font-size:36px;display:flex;align-items:center;justify-content:center;
+  transition:var(--transition);box-shadow:0 8px 32px rgba(21,101,192,0.3);
+  position:relative;
+}
+.voice-btn.recording{
+  animation:voice-pulse 1.5s ease infinite;
+  background:linear-gradient(135deg,var(--danger),#FF7043);
+  box-shadow:0 8px 32px rgba(239,83,80,0.3);
+}
+@keyframes voice-pulse{
+  0%{box-shadow:0 0 0 0 rgba(239,83,80,0.4)}
+  70%{box-shadow:0 0 0 20px rgba(239,83,80,0)}
+  100%{box-shadow:0 0 0 0 rgba(239,83,80,0)}
+}
+.voice-label{margin-top:16px;font-size:14px;color:var(--text-secondary)}
+.voice-transcript{
+  margin-top:20px;padding:16px 20px;background:var(--surface);
+  border-radius:var(--radius);width:100%;max-width:500px;
+  min-height:60px;font-size:14px;color:var(--text-primary);
+  line-height:1.8;
+}
 
-    /* ============ 星级 ============ */
-    .star-on  { color: #f59e0b; }
-    .star-off { color: #cbd5e1; }
+/* Draw Panel */
+.draw-panel-inner{display:flex;gap:20px;flex-wrap:wrap}
+.draw-canvas-wrap{
+  flex:1;min-width:300px;background:var(--bg-white);
+  border:2px dashed var(--border);border-radius:var(--radius-lg);
+  position:relative;overflow:hidden;
+}
+.draw-canvas{width:100%;height:320px;cursor:crosshair;display:block}
+.draw-tools{
+  display:flex;gap:8px;padding:12px;background:var(--surface);
+  border-top:1px solid var(--border-light);flex-wrap:wrap;
+}
+.draw-tool{
+  padding:6px 12px;background:var(--bg-white);border-radius:6px;
+  font-size:12px;color:var(--text-secondary);transition:var(--transition);
+  border:1px solid var(--border-light);
+}
+.draw-tool.active{border-color:var(--primary);color:var(--primary);background:var(--primary-glow)}
+.draw-tool:hover:not(.active){border-color:var(--border)}
+.color-pick{width:24px;height:24px;border-radius:50%;border:2px solid var(--border);cursor:pointer}
+.draw-sidebar{
+  width:200px;display:flex;flex-direction:column;gap:12px;
+}
+.draw-sidebar h4{font-size:13px;font-weight:600;color:var(--text-secondary);margin-bottom:4px}
+.stroke-slider{width:100%;accent-color:var(--primary)}
 
-    /* ============ Hero 粒子 Canvas ============ */
-    #hero-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-    }
+/* Generate Button */
+.generate-bar{
+  margin-top:32px;display:flex;align-items:center;gap:16px;
+  justify-content:center;flex-wrap:wrap;
+}
+.btn-generate{
+  padding:16px 48px;background:linear-gradient(135deg,var(--primary),var(--primary-light));
+  color:#fff;border-radius:var(--radius);font-size:16px;font-weight:700;
+  transition:var(--transition);display:inline-flex;align-items:center;gap:10px;
+}
+.btn-generate:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(21,101,192,0.35)}
+.btn-generate:disabled{opacity:0.5;cursor:not-allowed;transform:none;box-shadow:none}
 
-    /* ============ Section Divider ============ */
-    .section-divider {
-      height: 1px;
-      background: linear-gradient(90deg, transparent, #bfdbfe, transparent);
-    }
+/* ==================== 3D MODEL SECTION ==================== */
+.model-section{background:var(--bg-white)}
+.model-preview{
+  background:var(--surface);border-radius:var(--radius-xl);
+  padding:40px;min-height:420px;display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.model-preview-grid{
+  position:absolute;inset:0;
+  background-image:linear-gradient(rgba(0,0,0,0.03) 1px,transparent 1px),
+                    linear-gradient(90deg,rgba(0,0,0,0.03) 1px,transparent 1px);
+  background-size:24px 24px;
+}
+.model-3d-container{
+  position:relative;z-index:1;width:100%;max-width:500px;
+  display:flex;flex-direction:column;align-items:center;
+}
+.model-placeholder{
+  width:280px;height:220px;
+  background:linear-gradient(135deg,#e3ecfa,#f0f5ff);
+  border-radius:var(--radius-lg);border:2px dashed var(--border);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:var(--transition);
+}
+.model-placeholder svg{width:48px;height:48px;color:var(--text-muted);margin-bottom:8px}
+.model-placeholder span{font-size:13px;color:var(--text-muted)}
+.model-loading{
+  display:none;flex-direction:column;align-items:center;gap:16px;
+}
+.model-loading.show{display:flex}
+.model-loading-bar{
+  width:200px;height:4px;background:var(--border);border-radius:2px;overflow:hidden;
+}
+.model-loading-fill{
+  width:0%;height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));
+  border-radius:2px;transition:width 0.3s ease;
+}
+.model-params{width:100%;margin-top:24px}
+.params-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;
+}
+.param-card{
+  padding:12px;background:var(--bg-white);border-radius:var(--radius);
+  border:1px solid var(--border-light);
+}
+.param-label{font-size:11px;color:var(--text-muted);margin-bottom:4px}
+.param-value{font-size:15px;font-weight:700;color:var(--text-primary);font-family:var(--font-mono)}
+.param-unit{font-size:11px;font-weight:400;color:var(--text-muted);margin-left:2px}
 
-    /* ============ 开发者卡片闪光 ============ */
-    .dev-glow {
-      position: relative;
-      overflow: hidden;
-    }
-    .dev-glow::before {
-      content: '';
-      position: absolute;
-      top: -50%;
-      left: -50%;
-      width: 200%;
-      height: 200%;
-      background: conic-gradient(from 0deg, transparent, rgba(37,99,235,.15), transparent 30%);
-      animation: devSpin 6s linear infinite;
-      z-index: 0;
-    }
-    @keyframes devSpin {
-      to { transform: rotate(360deg); }
-    }
-    .dev-glow-inner {
-      position: relative;
-      z-index: 1;
-    }
+/* ==================== CONFIRM MODAL ==================== */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.5);
+  backdrop-filter:blur(4px);z-index:2000;
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+.modal-overlay.show{display:flex}
+.modal{
+  background:var(--bg-white);border-radius:var(--radius-xl);
+  width:100%;max-width:640px;max-height:90vh;overflow-y:auto;
+  box-shadow:var(--shadow-xl);animation:modalIn 0.3s ease;
+}
+@keyframes modalIn{from{opacity:0;transform:translateY(20px) scale(0.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.modal-header{
+  padding:24px 28px;border-bottom:1px solid var(--border-light);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.modal-title{font-size:18px;font-weight:700}
+.modal-close{
+  width:32px;height:32px;border-radius:8px;background:var(--surface);
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+  color:var(--text-secondary);transition:var(--transition);
+}
+.modal-close:hover{background:var(--danger);color:#fff}
+.modal-body{padding:24px 28px}
+.modal-footer{padding:16px 28px;border-top:1px solid var(--border-light);display:flex;gap:12px;justify-content:flex-end}
+.confirm-item{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 0;border-bottom:1px solid var(--border-light);
+}
+.confirm-item:last-child{border:none}
+.confirm-label{font-size:13px;color:var(--text-secondary)}
+.confirm-value{font-size:14px;font-weight:600;font-family:var(--font-mono)}
 
-    /* ============ 导航链接下划线动效 ============ */
-    .nav-link { position: relative; }
-    .nav-link::after {
-      content: '';
-      position: absolute;
-      bottom: -2px;
-      left: 0;
-      width: 0;
-      height: 2px;
-      background: #2563eb;
-      transition: width .3s ease;
-    }
-    .nav-link:hover::after,
-    .nav-link.active::after { width: 100%; }
+/* ==================== MATERIAL SECTION ==================== */
+.material-section{background:var(--surface)}
+.material-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.material-card{
+  padding:20px;background:var(--bg-white);border-radius:var(--radius-lg);
+  border:2px solid transparent;cursor:pointer;transition:var(--transition);
+  position:relative;overflow:hidden;
+}
+.material-card:hover{border-color:var(--primary-light);transform:translateY(-4px);box-shadow:var(--shadow-md)}
+.material-card.selected{border-color:var(--primary);background:var(--primary-glow)}
+.material-card.selected::after{
+  content:'✓';position:absolute;top:12px;right:12px;
+  width:24px;height:24px;background:var(--primary);color:#fff;
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;
+}
+.material-icon{font-size:32px;margin-bottom:12px}
+.material-name{font-size:15px;font-weight:700;margin-bottom:4px}
+.material-desc{font-size:12px;color:var(--text-secondary);line-height:1.6;margin-bottom:12px}
+.material-meta{display:flex;gap:12px;font-size:11px;color:var(--text-muted)}
+.material-meta span{display:flex;align-items:center;gap:4px}
 
-    /* ============ 数字计数 ============ */
-    .counter { font-variant-numeric: tabular-nums; }
-  </style>
+/* Process Cards */
+.process-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:40px}
+.process-card{
+  padding:16px;background:var(--bg-white);border-radius:var(--radius);
+  border:2px solid transparent;cursor:pointer;transition:var(--transition);
+  text-align:center;
+}
+.process-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.process-card.selected{border-color:var(--accent);background:rgba(0,191,165,0.05)}
+.process-icon{font-size:28px;margin-bottom:8px}
+.process-name{font-size:13px;font-weight:600}
+.process-detail{font-size:11px;color:var(--text-muted);margin-top:4px}
+
+/* ==================== FACTORY MATCHING ==================== */
+.factory-section{background:var(--bg-white)}
+.factory-criteria{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;
+  margin-bottom:32px;
+}
+.criteria-card{
+  padding:16px;background:var(--surface);border-radius:var(--radius);
+}
+.criteria-label{font-size:12px;color:var(--text-muted);margin-bottom:8px}
+.criteria-value{font-size:15px;font-weight:600}
+.criteria-select{
+  width:100%;padding:8px 12px;background:var(--bg-white);
+  border:1px solid var(--border);border-radius:6px;font-size:13px;
+}
+.factory-list{display:flex;flex-direction:column;gap:16px}
+.factory-card{
+  display:grid;grid-template-columns:60px 1fr auto;gap:20px;
+  padding:20px;background:var(--bg-white);border-radius:var(--radius-lg);
+  border:1px solid var(--border-light);transition:var(--transition);
+  align-items:center;
+}
+.factory-card:hover{box-shadow:var(--shadow-md);border-color:var(--primary-light)}
+.factory-rank{
+  width:48px;height:48px;background:var(--surface);border-radius:var(--radius);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:900;color:var(--primary);font-family:var(--font-mono);
+}
+.factory-rank.top{background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff}
+.factory-info h4{font-size:15px;font-weight:700;margin-bottom:6px}
+.factory-meta{display:flex;gap:16px;flex-wrap:wrap}
+.factory-meta span{font-size:12px;color:var(--text-secondary);display:flex;align-items:center;gap:4px}
+.factory-score{
+  text-align:center;min-width:80px;
+}
+.score-num{font-size:28px;font-weight:900;color:var(--primary);font-family:var(--font-mono)}
+.score-label{font-size:11px;color:var(--text-muted)}
+.factory-price{
+  padding:8px 16px;background:var(--primary-glow);border-radius:var(--radius);
+  text-align:center;min-width:100px;
+}
+.factory-price-num{font-size:16px;font-weight:700;color:var(--primary)}
+.factory-price-label{font-size:10px;color:var(--text-muted)}
+
+/* ==================== ORDER TRACKING ==================== */
+.order-section{background:var(--surface)}
+.order-tracker{
+  max-width:800px;margin:0 auto;
+}
+.tracker-steps{display:flex;align-items:flex-start;justify-content:space-between;position:relative;margin-bottom:40px}
+.tracker-line{
+  position:absolute;top:24px;left:40px;right:40px;height:3px;
+  background:var(--border);z-index:0;
+}
+.tracker-line-fill{
+  height:100%;background:var(--primary);width:40%;transition:width 0.8s ease;border-radius:2px;
+}
+.tracker-step{
+  display:flex;flex-direction:column;align-items:center;position:relative;z-index:1;
+  flex:1;
+}
+.tracker-dot{
+  width:48px;height:48px;border-radius:50%;
+  background:var(--bg-white);border:3px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;transition:var(--transition);
+}
+.tracker-step.active .tracker-dot{border-color:var(--primary);background:var(--primary);color:#fff}
+.tracker-step.done .tracker-dot{border-color:var(--success);background:var(--success);color:#fff}
+.tracker-step-label{margin-top:10px;font-size:12px;font-weight:600;color:var(--text-secondary);text-align:center}
+.tracker-step.active .tracker-step-label{color:var(--primary)}
+.tracker-step.done .tracker-step-label{color:var(--success)}
+
+.order-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.order-card{
+  padding:20px;background:var(--bg-white);border-radius:var(--radius-lg);
+  border-left:4px solid var(--primary);
+}
+.order-card-id{font-size:12px;color:var(--text-muted);font-family:var(--font-mono)}
+.order-card-title{font-size:15px;font-weight:700;margin:8px 0}
+.order-card-status{
+  display:inline-block;padding:4px 10px;border-radius:12px;
+  font-size:11px;font-weight:600;
+}
+.status-modeling{background:#E3F2FD;color:#1565C0}
+.status-producing{background:#FFF3E0;color:#E65100}
+.status-checking{background:#F3E5F5;color:#7B1FA2}
+.status-shipped{background:#E8F5E9;color:#2E7D32}
+
+/* ==================== AFTER-SALES ==================== */
+.aftersales-section{background:var(--bg-white)}
+.aftersales-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.aftersales-form{display:flex;flex-direction:column;gap:16px}
+.form-group label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:var(--text-secondary)}
+.form-input,.form-textarea,.form-select{
+  width:100%;padding:12px 16px;background:var(--surface);
+  border:1.5px solid transparent;border-radius:var(--radius);
+  font-size:14px;transition:var(--transition);
+}
+.form-input:focus,.form-textarea:focus,.form-select:focus{border-color:var(--primary-light);background:var(--bg-white)}
+.form-textarea{min-height:120px;resize:vertical}
+.aftersales-channels{display:flex;flex-direction:column;gap:16px}
+.channel-card{
+  padding:20px;background:var(--surface);border-radius:var(--radius-lg);
+  display:flex;align-items:center;gap:16px;cursor:pointer;transition:var(--transition);
+}
+.channel-card:hover{background:var(--primary-glow);transform:translateX(4px)}
+.channel-icon{font-size:28px}
+.channel-info h4{font-size:14px;font-weight:700}
+.channel-info p{font-size:12px;color:var(--text-secondary)}
+
+/* ==================== AUXILIARY ==================== */
+.aux-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.aux-card{
+  padding:24px;background:var(--bg-white);border-radius:var(--radius-lg);
+  border:1px solid var(--border-light);transition:var(--transition);
+  cursor:pointer;
+}
+.aux-card:hover{box-shadow:var(--shadow-md);transform:translateY(-4px)}
+.aux-icon{font-size:28px;margin-bottom:12px}
+.aux-title{font-size:15px;font-weight:700;margin-bottom:6px}
+.aux-desc{font-size:13px;color:var(--text-secondary);line-height:1.6}
+
+/* ==================== DEVELOPER SECTION ==================== */
+.developer-section{
+  background:linear-gradient(135deg,var(--text-primary) 0%,#1a2a44 100%);
+  color:#fff;position:relative;overflow:hidden;
+}
+.developer-section::before{
+  content:'';position:absolute;top:-100px;right:-100px;width:400px;height:400px;
+  background:radial-gradient(circle,rgba(21,101,192,0.15) 0%,transparent 70%);border-radius:50%;
+}
+.developer-card{
+  max-width:600px;margin:0 auto;text-align:center;
+  background:rgba(255,255,255,0.05);backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-xl);
+  padding:48px 40px;position:relative;z-index:1;
+}
+.developer-avatar{
+  width:80px;height:80px;border-radius:50%;
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  margin:0 auto 20px;display:flex;align-items:center;justify-content:center;
+  font-size:32px;font-weight:900;color:#fff;
+  box-shadow:0 8px 32px rgba(21,101,192,0.3);
+}
+.developer-name{font-size:28px;font-weight:900;margin-bottom:4px}
+.developer-role{
+  display:inline-block;padding:4px 16px;
+  background:rgba(0,191,165,0.15);border:1px solid rgba(0,191,165,0.3);
+  border-radius:20px;font-size:12px;font-weight:600;color:var(--accent-light);
+  margin-bottom:20px;
+}
+.developer-bio{font-size:14px;color:rgba(255,255,255,0.7);line-height:1.8;margin-bottom:24px}
+.developer-email{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:12px 24px;background:rgba(255,255,255,0.08);
+  border:1px solid rgba(255,255,255,0.15);border-radius:var(--radius);
+  font-size:14px;font-family:var(--font-mono);color:var(--primary-light);
+  transition:var(--transition);
+}
+.developer-email:hover{background:rgba(21,101,192,0.2);border-color:var(--primary-light)}
+.developer-copyright{
+  margin-top:20px;font-size:12px;color:rgba(255,255,255,0.4);
+}
+.developer-cta{
+  margin-top:16px;padding:12px 32px;
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  color:#fff;border-radius:var(--radius);font-size:14px;font-weight:600;
+  transition:var(--transition);display:inline-block;
+}
+.developer-cta:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(21,101,192,0.4)}
+
+/* ==================== FOOTER ==================== */
+.footer{
+  background:var(--text-primary);color:rgba(255,255,255,0.6);
+  padding:48px 0 24px;
+}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:32px}
+.footer-brand{font-size:18px;font-weight:800;color:#fff;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.footer-desc{font-size:13px;line-height:1.8;margin-bottom:16px}
+.footer-col h4{font-size:13px;font-weight:700;color:#fff;margin-bottom:16px}
+.footer-col a{display:block;font-size:13px;padding:4px 0;transition:var(--transition)}
+.footer-col a:hover{color:var(--primary-light)}
+.footer-bottom{
+  padding-top:24px;border-top:1px solid rgba(255,255,255,0.08);
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;
+  font-size:12px;
+}
+.footer-copyright{color:rgba(255,255,255,0.5)}
+.footer-copyright strong{color:var(--primary-light)}
+
+/* ==================== ANIMATIONS ==================== */
+.reveal{opacity:0;transform:translateY(24px);transition:all 0.6s cubic-bezier(0.4,0,0.2,1)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-delay-1{transition-delay:0.1s}
+.reveal-delay-2{transition-delay:0.2s}
+.reveal-delay-3{transition-delay:0.3s}
+
+/* ==================== TOAST ==================== */
+.toast-container{position:fixed;top:80px;right:24px;z-index:5000;display:flex;flex-direction:column;gap:8px}
+.toast{
+  padding:14px 20px;background:var(--bg-white);border-radius:var(--radius);
+  box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:10px;
+  font-size:13px;font-weight:500;animation:toastIn 0.3s ease;
+  border-left:4px solid var(--primary);
+}
+.toast.success{border-left-color:var(--success)}
+.toast.error{border-left-color:var(--danger)}
+.toast.warning{border-left-color:var(--warning)}
+@keyframes toastIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+
+/* ==================== RESPONSIVE ==================== */
+@media(max-width:1024px){
+  .hero-content{grid-template-columns:1fr}
+  .hero-visual{display:none}
+  .hero h1{font-size:36px}
+  .aftersales-grid{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:768px){
+  .nav-links{display:none}
+  .nav-mobile{display:block}
+  .hero{padding:100px 0 60px}
+  .hero h1{font-size:28px}
+  .hero-stats{gap:16px}
+  .section{padding:60px 0}
+  .section-title{font-size:24px}
+  .draw-panel-inner{flex-direction:column}
+  .draw-sidebar{width:100%}
+  .factory-card{grid-template-columns:1fr;gap:12px;text-align:center}
+  .factory-rank{margin:0 auto}
+  .factory-meta{justify-content:center}
+  .tracker-steps{flex-direction:column;gap:20px;align-items:center}
+  .tracker-line,.tracker-line-fill{display:none}
+  .footer-grid{grid-template-columns:1fr}
+  .material-grid{grid-template-columns:1fr}
+  .input-tabs{width:100%;overflow-x:auto}
+}
+@media(max-width:480px){
+  .hero-actions{flex-direction:column}
+  .hero-actions .btn-primary,.hero-actions .btn-outline{width:100%;justify-content:center}
+  .hero-stats{flex-direction:column;gap:12px}
+  .container{padding:0 16px}
+}
+
+/* ==================== MARKET TABLE ==================== */
+.market-table-wrap{overflow-x:auto;margin-top:24px}
+.market-table{
+  width:100%;border-collapse:collapse;font-size:13px;
+  background:var(--bg-white);border-radius:var(--radius-lg);overflow:hidden;
+  box-shadow:var(--shadow-sm);
+}
+.market-table th{
+  padding:12px 16px;background:var(--text-primary);color:#fff;
+  text-align:left;font-weight:600;font-size:12px;white-space:nowrap;
+}
+.market-table td{
+  padding:12px 16px;border-bottom:1px solid var(--border-light);
+  white-space:nowrap;
+}
+.market-table tr:last-child td{border:none}
+.market-table tr:hover td{background:var(--surface)}
+
+/* ==================== MOBILE NAV ==================== */
+.mobile-menu{
+  position:fixed;top:64px;left:0;right:0;bottom:0;
+  background:var(--bg-white);z-index:999;
+  padding:24px;display:none;flex-direction:column;gap:4px;
+}
+.mobile-menu.show{display:flex}
+.mobile-menu a{
+  padding:14px 16px;font-size:15px;font-weight:500;
+  border-radius:var(--radius);transition:var(--transition);
+}
+.mobile-menu a:hover{background:var(--surface);color:var(--primary)}
+
+/* ==================== ADDITIONAL UTILITIES ==================== */
+.flex-center{display:flex;align-items:center;justify-content:center}
+.gap-8{gap:8px}
+.gap-16{gap:16px}
+.mt-16{margin-top:16px}
+.mt-24{margin-top:24px}
+.mt-32{margin-top:32px}
+.mb-16{margin-bottom:16px}
+.mb-24{margin-bottom:24px}
+.text-center{text-align:center}
+.font-mono{font-family:var(--font-mono)}
+
+/* Comparison table */
+.compare-wrap{overflow-x:auto}
+.compare-table{width:100%;border-collapse:collapse;background:var(--bg-white);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-sm);font-size:13px}
+.compare-table th{padding:12px 14px;background:var(--surface);text-align:left;font-weight:600;color:var(--text-secondary);font-size:12px}
+.compare-table td{padding:12px 14px;border-bottom:1px solid var(--border-light)}
+.compare-table tr:last-child td{border:none}
+</style>
 </head>
-<body class="bg-white font-body">
+<body>
 
-<!-- ================================================================ -->
-<!--                        固定导航栏                                -->
-<!-- ================================================================ -->
-<nav id="navbar" class="nav-glass fixed top-0 left-0 right-0 z-50">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
-    <!-- Logo -->
-    <a href="#hero" class="flex items-center gap-2">
-      <div class="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center">
-        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-      </div>
-      <span class="font-display font-bold text-brand-800 text-lg tracking-tight">智绘工坊</span>
-    </a>
-    <!-- Desktop Nav -->
-    <div class="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-600">
-      <a href="#pain" class="nav-link hover:text-brand-600">行业痛点</a>
-      <a href="#solution" class="nav-link hover:text-brand-600">解决方案</a>
-      <a href="#market" class="nav-link hover:text-brand-600">市场分析</a>
-      <a href="#flow" class="nav-link hover:text-brand-600">全链路流程</a>
-      <a href="#tech" class="nav-link hover:text-brand-600">核心技术</a>
-      <a href="#moat" class="nav-link hover:text-brand-600">技术护城河</a>
-      <a href="#business" class="nav-link hover:text-brand-600">商业模式</a>
-      <a href="#developer" class="nav-link hover:text-brand-600 text-brand-600 font-bold">开发者</a>
-    </div>
-    <!-- Mobile Hamburger -->
-    <button id="menuBtn" class="lg:hidden text-slate-700" onclick="document.getElementById('mobileMenu').classList.toggle('hidden')">
-      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-    </button>
-  </div>
-  <!-- Mobile Menu -->
-  <div id="mobileMenu" class="hidden lg:hidden bg-white border-t border-slate-100 px-4 pb-4 text-sm">
-    <a href="#pain" class="block py-2 text-slate-600">行业痛点</a>
-    <a href="#solution" class="block py-2 text-slate-600">解决方案</a>
-    <a href="#market" class="block py-2 text-slate-600">市场分析</a>
-    <a href="#flow" class="block py-2 text-slate-600">全链路流程</a>
-    <a href="#tech" class="block py-2 text-slate-600">核心技术</a>
-    <a href="#moat" class="block py-2 text-slate-600">技术护城河</a>
-    <a href="#business" class="block py-2 text-slate-600">商业模式</a>
-    <a href="#developer" class="block py-2 text-brand-600 font-bold">开发者</a>
-  </div>
-</nav>
+<!-- Loading Overlay -->
+<div id="loading-overlay">
+  <div class="loader-ring"></div>
+  <div class="loader-text">智绘工坊 加载中...</div>
+</div>
 
-<!-- ================================================================ -->
-<!-- 模块1：首屏 Banner                                                 -->
-<!-- ================================================================ -->
-<section id="hero" class="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-brand-950 via-brand-900 to-brand-800">
-  <!-- 粒子 Canvas -->
-  <canvas id="hero-canvas"></canvas>
-  <!-- 渐变叠加 -->
-  <div class="absolute inset-0 bg-gradient-to-t from-brand-950/80 via-transparent to-transparent z-[1]"></div>
-  <!-- 内容 -->
-  <div class="relative z-10 text-center px-4 max-w-4xl mx-auto">
-    <!-- 副标题 -->
-    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-brand-200 text-sm mb-8 backdrop-blur">
-      <span class="w-2 h-2 rounded-full bg-emerald-400 dot-pulse"></span>
-      AI柔性制造产业服务平台
-    </div>
-    <!-- 项目名称 -->
-    <h1 class="font-display font-extrabold text-white text-5xl sm:text-6xl md:text-7xl tracking-tight mb-6 leading-tight">
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ==================== HEADER ==================== -->
+<header class="header" id="header">
+  <nav class="container nav">
+    <a href="#" class="nav-logo">
+      <svg viewBox="0 0 32 32" fill="none"><rect x="2" y="2" width="28" height="28" rx="6" fill="#1565C0"/><path d="M8 22L16 10L24 22" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="18" r="3" fill="#64FFDA"/></svg>
       智绘工坊
-    </h1>
-    <!-- Slogan -->
-    <p class="text-brand-200 text-xl sm:text-2xl font-light mb-8 leading-relaxed">
-      让每一个有价值的想法，<br class="hidden sm:block">都能被精确量化、高效制造
-    </p>
-    <!-- 说明 -->
-    <p class="text-brand-300/80 text-base sm:text-lg max-w-2xl mx-auto mb-10 leading-relaxed">
-      AI驱动从创意到成品的全链路数字化柔性制造平台<br>
-      解决中小电商卖家打样难、起订量高、交付周期长的行业痛点
-    </p>
-    <!-- CTA -->
-    <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-      <a href="#solution" class="px-8 py-3 rounded-full bg-brand-600 text-white font-semibold text-sm hover:bg-brand-500 transition-colors shadow-lg shadow-brand-600/30">
-        了解解决方案
-      </a>
-      <a href="#flow" class="px-8 py-3 rounded-full bg-white/10 text-white font-semibold text-sm border border-white/20 hover:bg-white/20 transition-colors backdrop-blur">
-        查看全链路流程
-      </a>
-    </div>
-  </div>
-  <!-- 底部渐隐 -->
-  <div class="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white to-transparent z-10"></div>
-</section>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#input" class="active">创意输入</a></li>
+      <li><a href="#model">3D建模</a></li>
+      <li><a href="#material">材质工艺</a></li>
+      <li><a href="#factory">工厂匹配</a></li>
+      <li><a href="#order">订单跟踪</a></li>
+      <li><a href="#aftersales">售后服务</a></li>
+      <li><a href="#developer">联系开发者</a></li>
+    </ul>
+    <button class="nav-cta" onclick="scrollToSection('input')">开始定制</button>
+    <button class="nav-mobile" id="mobileToggle" onclick="toggleMobile()">☰</button>
+  </nav>
+</header>
 
-<!-- ================================================================ -->
-<!-- 模块2：行业痛点                                                    -->
-<!-- ================================================================ -->
-<section id="pain" class="py-24 bg-white">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <!-- 标题 -->
-    <div class="text-center mb-16 reveal">
-      <span class="inline-block text-brand-600 font-mono text-xs tracking-widest uppercase mb-3">Industry Pain Points</span>
-      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900">行业核心痛点</h2>
-      <p class="text-slate-500 mt-3 max-w-xl mx-auto">供需两端长期存在信息断层、效率低下、成本高企的结构性矛盾</p>
-    </div>
-    <!-- 双栏 -->
-    <div class="grid md:grid-cols-2 gap-8">
-      <!-- 需求端 -->
-      <div class="reveal">
-        <div class="flex items-center gap-3 mb-6">
-          <div class="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center">
-            <svg class="w-5 h-5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          </div>
-          <h3 class="text-xl font-bold text-slate-800">需求端 — 中小电商卖家</h3>
-        </div>
-        <div class="space-y-4">
-          <div class="card-hover bg-white border border-slate-100 rounded-xl p-5 shadow-sm border-l-4 border-l-red-400">
-            <h4 class="font-semibold text-slate-800 mb-1">打样成本高、周期长</h4>
-            <p class="text-sm text-slate-500">传统开模费用数万元，小批量打样周期长达 2-4 周</p>
-          </div>
-          <div class="card-hover bg-white border border-slate-100 rounded-xl p-5 shadow-sm border-l-4 border-l-red-400">
-            <h4 class="font-semibold text-slate-800 mb-1">起订量门槛高</h4>
-            <p class="text-sm text-slate-500">工厂普遍要求 <strong class="text-slate-700">500 件+</strong> 起订，中小卖家难以承受</p>
-          </div>
-          <div class="card-hover bg-white border border-slate-100 rounded-xl p-5 shadow-sm border-l-4 border-l-red-400">
-            <h4 class="font-semibold text-slate-800 mb-1">设计与生产脱节</h4>
-            <p class="text-sm text-slate-500">创意无法精确转化为工程参数，反复沟通效率极低</p>
-          </div>
-          <div class="card-hover bg-white border border-slate-100 rounded-xl p-5 shadow-sm border-l-4 border-l-red-400">
-            <h4 class="font-semibold text-slate-800 mb-1">品控困难</h4>
-            <p class="text-sm text-slate-500">异地生产质量不稳定，缺乏有效质检手段</p>
-          </div>
-        </div>
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#input" onclick="closeMobile()">创意输入</a>
+  <a href="#model" onclick="closeMobile()">3D建模</a>
+  <a href="#material" onclick="closeMobile()">材质工艺</a>
+  <a href="#factory" onclick="closeMobile()">工厂匹配</a>
+  <a href="#order" onclick="closeMobile()">订单跟踪</a>
+  <a href="#aftersales" onclick="closeMobile()">售后服务</a>
+  <a href="#developer" onclick="closeMobile()">联系开发者</a>
+</div>
+
+<!-- ==================== HERO ==================== -->
+<section class="hero">
+  <div class="container hero-content">
+    <div class="hero-text">
+      <div class="hero-badge">平台已上线 · 服务 10,000+ 商家</div>
+      <h1>创意一键<br><span>量化交付</span>工厂</h1>
+      <p class="hero-desc">面向小微企业与电商商家，主打低起订量产品定制。输入文字、语音或手绘草图，AI自动生成3D模型与完整工艺参数，一键匹配工厂，实现从创意到量产的全链路闭环。</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="scrollToSection('input')">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a1 1 0 011 1v5h5a1 1 0 110 2H9v5a1 1 0 11-2 0V9H2a1 1 0 010-2h5V2a1 1 0 011-1z"/></svg>
+          立即开始创作
+        </button>
+        <button class="btn-outline" onclick="scrollToSection('factory')">查看工厂案例</button>
       </div>
-      <!-- 供给端 -->
-      <div class="reveal reveal-delay-2">
-        <div class="flex items-center gap-3 mb-6">
-          <div class="w-10 h-10 rounded-lg bg-amber-50 flex items-center justify-center">
-            <svg class="w-5 h-5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20h20"/><path d="M5 20V8l7-5 7 5v12"/><path d="M9 20v-4h6v4"/><path d="M9 12h.01M15 12h.01"/></svg>
-          </div>
-          <h3 class="text-xl font-bold text-slate-800">供给端 — 源头工厂</h3>
-        </div>
-        <div class="space-y-4">
-          <div class="card-hover bg-white border border-slate-100 rounded-xl p-5 shadow-sm border-l-4 border-l-amber-400">
-            <h4 class="font-semibold text-slate-800 mb-1">产能利用率不足</h4>
-            <p class="text-sm text-slate-500">中小工厂平均产能利用率仅 <strong class="text-slate-700">60%</strong>，大量设备闲置</p>
-          </div>
-          <div class="card-hover bg-white border border-slate-100 rounded-xl p-5 shadow-sm border-l-4 border-l-amber-400">
-            <h4 class="font-semibold text-slate-800 mb-1">订单获取困难</h4>
-            <p class="text-sm text-slate-500">缺乏稳定的小单快反客户渠道，依赖传统贸易商</p>
-          </div>
-          <div class="card-hover bg-white border border-slate-100 rounded-xl p-5 shadow-sm border-l-4 border-l-amber-400">
-            <h4 class="font-semibold text-slate-800 mb-1">数字化程度低</h4>
-            <p class="text-sm text-slate-500">人工排产效率低，设备互联率不足 <strong class="text-slate-700">20%</strong></p>
-          </div>
-          <div class="card-hover bg-white border border-slate-100 rounded-xl p-5 shadow-sm border-l-4 border-l-amber-400">
-            <h4 class="font-semibold text-slate-800 mb-1">利润空间持续压缩</h4>
-            <p class="text-sm text-slate-500">原材料上涨、人工成本攀升，传统代工利润微薄</p>
-          </div>
-        </div>
+      <div class="hero-stats">
+        <div class="stat-item"><div class="stat-num">50+</div><div class="stat-label">合作工厂</div></div>
+        <div class="stat-item"><div class="stat-num">100</div><div class="stat-label">最低起订</div></div>
+        <div class="stat-item"><div class="stat-num">72h</div><div class="stat-label">最快交付</div></div>
+        <div class="stat-item"><div class="stat-num">98%</div><div class="stat-label">好评率</div></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-canvas">
+        <div class="hero-canvas-grid"></div>
+        <div class="hero-canvas-model">🧊</div>
+        <div class="hero-canvas-label">3D Preview Ready</div>
       </div>
     </div>
   </div>
 </section>
 
-<div class="section-divider"></div>
-
-<!-- ================================================================ -->
-<!-- 模块3：解决方案与核心价值                                          -->
-<!-- ================================================================ -->
-<section id="solution" class="py-24 bg-slate-50/60">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="text-center mb-16 reveal">
-      <span class="inline-block text-brand-600 font-mono text-xs tracking-widest uppercase mb-3">Solutions &amp; Value</span>
-      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900">解决方案与核心价值</h2>
-      <p class="text-slate-500 mt-3 max-w-xl mx-auto">平台定位：中立第三方，不做生产、不做贸易，只做连接与赋能</p>
+<!-- ==================== MARKET OVERVIEW ==================== -->
+<section class="section section-alt" id="market">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-tag">市场洞察</div>
+      <h2 class="section-title">小单定制市场概览</h2>
+      <p class="section-subtitle">数据驱动的市场判断，助力精准决策</p>
     </div>
-    <div class="grid md:grid-cols-3 gap-8">
-      <!-- 卖家端 -->
-      <div class="reveal card-hover bg-white rounded-2xl p-8 border border-slate-100 shadow-sm text-center">
-        <div class="w-14 h-14 rounded-xl bg-brand-50 flex items-center justify-center mx-auto mb-5">
-          <svg class="w-7 h-7 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-        </div>
-        <h3 class="text-lg font-bold text-slate-800 mb-3">卖家端价值</h3>
-        <ul class="text-sm text-slate-500 space-y-2 text-left">
-          <li class="flex items-start gap-2"><span class="text-brand-500 mt-0.5">✓</span>创意→产品一站式转化</li>
-          <li class="flex items-start gap-2"><span class="text-brand-500 mt-0.5">✓</span>最低 <strong>1 件起订</strong>，极致柔性</li>
-          <li class="flex items-start gap-2"><span class="text-brand-500 mt-0.5">✓</span>交付周期缩短至 <strong>3-7 天</strong></li>
-          <li class="flex items-start gap-2"><span class="text-brand-500 mt-0.5">✓</span>AI 视觉质检保障品质</li>
-        </ul>
-      </div>
-      <!-- 工厂端 -->
-      <div class="reveal reveal-delay-1 card-hover bg-white rounded-2xl p-8 border border-slate-100 shadow-sm text-center">
-        <div class="w-14 h-14 rounded-xl bg-emerald-50 flex items-center justify-center mx-auto mb-5">
-          <svg class="w-7 h-7 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20h20M5 20V8l7-5 7 5v12"/><path d="M9 20v-4h6v4"/><circle cx="12" cy="12" r="2"/></svg>
-        </div>
-        <h3 class="text-lg font-bold text-slate-800 mb-3">工厂端价值</h3>
-        <ul class="text-sm text-slate-500 space-y-2 text-left">
-          <li class="flex items-start gap-2"><span class="text-emerald-500 mt-0.5">✓</span>智能排产，产能利用率提升 <strong>30%+</strong></li>
-          <li class="flex items-start gap-2"><span class="text-emerald-500 mt-0.5">✓</span>工艺指令直连设备</li>
-          <li class="flex items-start gap-2"><span class="text-emerald-500 mt-0.5">✓</span>订单自动导入，降低获客成本</li>
-          <li class="flex items-start gap-2"><span class="text-emerald-500 mt-0.5">✓</span>数字化改造赋能升级</li>
-        </ul>
-      </div>
-      <!-- 行业端 -->
-      <div class="reveal reveal-delay-2 card-hover bg-white rounded-2xl p-8 border border-slate-100 shadow-sm text-center">
-        <div class="w-14 h-14 rounded-xl bg-violet-50 flex items-center justify-center mx-auto mb-5">
-          <svg class="w-7 h-7 text-violet-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-        </div>
-        <h3 class="text-lg font-bold text-slate-800 mb-3">行业端价值</h3>
-        <ul class="text-sm text-slate-500 space-y-2 text-left">
-          <li class="flex items-start gap-2"><span class="text-violet-500 mt-0.5">✓</span>构建中立第三方基础设施</li>
-          <li class="flex items-start gap-2"><span class="text-violet-500 mt-0.5">✓</span>推动制造业数字化转型</li>
-          <li class="flex items-start gap-2"><span class="text-violet-500 mt-0.5">✓</span>缩短供应链层级，降低交易成本</li>
-          <li class="flex items-start gap-2"><span class="text-violet-500 mt-0.5">✓</span>按需制造，减少库存浪费</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<div class="section-divider"></div>
-
-<!-- ================================================================ -->
-<!-- 模块4：市场分析                                                    -->
-<!-- ================================================================ -->
-<section id="market" class="py-24 bg-white">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="text-center mb-16 reveal">
-      <span class="inline-block text-brand-600 font-mono text-xs tracking-widest uppercase mb-3">Market Analysis</span>
-      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900">市场分析</h2>
-    </div>
-    <!-- 三列关键数据 -->
-    <div class="grid sm:grid-cols-3 gap-6 mb-12">
-      <div class="reveal text-center p-6 bg-brand-50 rounded-2xl">
-        <p class="font-mono text-3xl font-bold text-brand-700 counter" data-target="4200">0</p>
-        <p class="text-sm text-slate-500 mt-1">柔性制造市场规模（亿元）</p>
-      </div>
-      <div class="reveal reveal-delay-1 text-center p-6 bg-brand-50 rounded-2xl">
-        <p class="font-mono text-3xl font-bold text-brand-700 counter" data-target="3000">0</p>
-        <p class="text-sm text-slate-500 mt-1">中小电商卖家（万家）</p>
-      </div>
-      <div class="reveal reveal-delay-2 text-center p-6 bg-brand-50 rounded-2xl">
-        <p class="font-mono text-3xl font-bold text-brand-700">25%+</p>
-        <p class="text-sm text-slate-500 mt-1">定制化市场年复合增速</p>
-      </div>
-    </div>
-    <!-- 竞品对比表 -->
-    <div class="reveal overflow-x-auto">
-      <h3 class="text-lg font-bold text-slate-800 mb-4 text-center">现有方案 vs 智绘工坊</h3>
-      <table class="table-hover-row w-full text-sm border border-slate-200 rounded-xl overflow-hidden">
+    <div class="market-table-wrap reveal reveal-delay-1">
+      <table class="market-table">
         <thead>
-          <tr class="bg-brand-600 text-white">
-            <th class="py-3 px-4 text-left font-medium">维度</th>
-            <th class="py-3 px-4 text-center font-medium">1688</th>
-            <th class="py-3 px-4 text-center font-medium">AI生图工具</th>
-            <th class="py-3 px-4 text-center font-medium">传统供应链</th>
-            <th class="py-3 px-4 text-center font-medium bg-brand-700">智绘工坊</th>
-          </tr>
+          <tr><th>指标</th><th>2024年</th><th>2025年(预估)</th><th>增速</th></tr>
         </thead>
-        <tbody class="divide-y divide-slate-100">
-          <tr><td class="py-3 px-4 font-medium">设计→生产</td><td class="text-center">✗</td><td class="text-center">仅出图</td><td class="text-center">人工对接</td><td class="text-center font-bold text-brand-600">全链路AI</td></tr>
-          <tr><td class="py-3 px-4 font-medium">最低起订</td><td class="text-center">500+</td><td class="text-center">—</td><td class="text-center">1000+</td><td class="text-center font-bold text-brand-600">1件</td></tr>
-          <tr><td class="py-3 px-4 font-medium">交付周期</td><td class="text-center">15-30天</td><td class="text-center">—</td><td class="text-center">30-60天</td><td class="text-center font-bold text-brand-600">3-7天</td></tr>
-          <tr><td class="py-3 px-4 font-medium">AI品控</td><td class="text-center">✗</td><td class="text-center">✗</td><td class="text-center">弱</td><td class="text-center font-bold text-brand-600">边缘视觉</td></tr>
+        <tbody>
+          <tr><td>小单定制市场规模</td><td>680亿元</td><td>920亿元</td><td>+35%</td></tr>
+          <tr><td>电商定制SKU需求</td><td>1.2亿个</td><td>1.8亿个</td><td>+50%</td></tr>
+          <tr><td>平均起订量门槛</td><td>500件</td><td>100件</td><td>↓80%</td></tr>
+          <tr><td>平台平均交付周期</td><td>15天</td><td>8天</td><td>↓47%</td></tr>
         </tbody>
       </table>
     </div>
   </div>
 </section>
 
-<div class="section-divider"></div>
+<!-- ==================== CORE INPUT MODULE ==================== -->
+<section class="section input-module" id="input">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-tag">核心功能</div>
+      <h2 class="section-title">创意输入三通道</h2>
+      <p class="section-subtitle">文字、语音、手绘——选择最自然的方式表达你的创意</p>
+    </div>
 
-<!-- ================================================================ -->
-<!-- 模块5：全链路流程                                                  -->
-<!-- ================================================================ -->
-<section id="flow" class="py-24 bg-slate-50/60 overflow-hidden">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="text-center mb-16 reveal">
-      <span class="inline-block text-brand-600 font-mono text-xs tracking-widest uppercase mb-3">Full-chain Process</span>
-      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900">全链路闭环流程</h2>
-      <p class="text-slate-500 mt-3">从创意输入到成品交付，7 步全自动闭环</p>
+    <div class="input-tabs reveal">
+      <button class="input-tab active" data-tab="text">📝 文字描述</button>
+      <button class="input-tab" data-tab="voice">🎙️ 实时语音</button>
+      <button class="input-tab" data-tab="draw">✏️ 手绘画板</button>
     </div>
-    <!-- 横向流程 -->
-    <div id="flowContainer" class="overflow-x-auto pb-4">
-      <div class="flex items-center justify-start lg:justify-center gap-0 min-w-[900px] lg:min-w-0">
-        <!-- Step 1 -->
-        <div class="flow-step flex flex-col items-center text-center w-28" style="animation-delay:0s">
-          <div class="w-14 h-14 rounded-2xl bg-brand-100 flex items-center justify-center mb-3 flow-pulse">
-            <svg class="w-7 h-7 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-          </div>
-          <p class="text-xs font-semibold text-slate-700">卖家输入<br>创意</p>
-        </div>
-        <!-- Arrow 1 -->
-        <div class="flow-arrow flex-shrink-0 px-1" style="animation-delay:0.4s">
-          <svg class="w-8 h-8 text-brand-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </div>
-        <!-- Step 2 -->
-        <div class="flow-step flex flex-col items-center text-center w-28" style="animation-delay:0.6s">
-          <div class="w-14 h-14 rounded-2xl bg-brand-100 flex items-center justify-center mb-3 flow-pulse" style="animation-delay:0.3s">
-            <svg class="w-7 h-7 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10H12V2z"/><path d="M20.24 7.76A10 10 0 0 0 12 2v10h10a10 10 0 0 0-1.76-4.24z"/></svg>
-          </div>
-          <p class="text-xs font-semibold text-slate-700">AI量化<br>需求</p>
-        </div>
-        <!-- Arrow 2 -->
-        <div class="flow-arrow flex-shrink-0 px-1" style="animation-delay:1s">
-          <svg class="w-8 h-8 text-brand-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </div>
-        <!-- Step 3 -->
-        <div class="flow-step flex flex-col items-center text-center w-28" style="animation-delay:1.2s">
-          <div class="w-14 h-14 rounded-2xl bg-brand-100 flex items-center justify-center mb-3 flow-pulse" style="animation-delay:0.6s">
-            <svg class="w-7 h-7 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
-          </div>
-          <p class="text-xs font-semibold text-slate-700">AI生成<br>工程图纸</p>
-        </div>
-        <!-- Arrow 3 -->
-        <div class="flow-arrow flex-shrink-0 px-1" style="animation-delay:1.6s">
-          <svg class="w-8 h-8 text-brand-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </div>
-        <!-- Step 4 -->
-        <div class="flow-step flex flex-col items-center text-center w-28" style="animation-delay:1.8s">
-          <div class="w-14 h-14 rounded-2xl bg-brand-100 flex items-center justify-center mb-3 flow-pulse" style="animation-delay:0.9s">
-            <svg class="w-7 h-7 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-          </div>
-          <p class="text-xs font-semibold text-slate-700">智能匹配<br>工厂</p>
-        </div>
-        <!-- Arrow 4 -->
-        <div class="flow-arrow flex-shrink-0 px-1" style="animation-delay:2.2s">
-          <svg class="w-8 h-8 text-brand-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </div>
-        <!-- Step 5 -->
-        <div class="flow-step flex flex-col items-center text-center w-28" style="animation-delay:2.4s">
-          <div class="w-14 h-14 rounded-2xl bg-brand-100 flex items-center justify-center mb-3 flow-pulse" style="animation-delay:1.2s">
-            <svg class="w-7 h-7 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-          </div>
-          <p class="text-xs font-semibold text-slate-700">工艺指令<br>直连设备</p>
-        </div>
-        <!-- Arrow 5 -->
-        <div class="flow-arrow flex-shrink-0 px-1" style="animation-delay:2.8s">
-          <svg class="w-8 h-8 text-brand-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </div>
-        <!-- Step 6 -->
-        <div class="flow-step flex flex-col items-center text-center w-28" style="animation-delay:3s">
-          <div class="w-14 h-14 rounded-2xl bg-brand-100 flex items-center justify-center mb-3 flow-pulse" style="animation-delay:1.5s">
-            <svg class="w-7 h-7 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-          </div>
-          <p class="text-xs font-semibold text-slate-700">边缘视觉<br>质检</p>
-        </div>
-        <!-- Arrow 6 -->
-        <div class="flow-arrow flex-shrink-0 px-1" style="animation-delay:3.4s">
-          <svg class="w-8 h-8 text-brand-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </div>
-        <!-- Step 7 -->
-        <div class="flow-step flex flex-col items-center text-center w-28" style="animation-delay:3.6s">
-          <div class="w-14 h-14 rounded-2xl bg-emerald-100 flex items-center justify-center mb-3 flow-pulse" style="animation-delay:1.8s">
-            <svg class="w-7 h-7 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
-          </div>
-          <p class="text-xs font-semibold text-slate-700">生产<br>交付</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
 
-<div class="section-divider"></div>
+    <div class="input-panels reveal">
+      <!-- Text Input Panel -->
+      <div class="input-panel active" id="panel-text">
+        <textarea class="text-input-area" id="textInput" placeholder="描述你的产品创意...&#10;&#10;例如：一个圆形的木质杯垫，直径10cm，厚度5mm，表面雕刻樱花图案，边缘做圆角处理，底部带防滑硅胶垫。"></textarea>
+        <div class="input-helpers">
+          <span class="helper-chip" onclick="fillExample('cupmat')">杯垫定制</span>
+          <span class="helper-chip" onclick="fillExample('phonecase')">手机壳</span>
+          <span class="helper-chip" onclick="fillExample('badge')">徽章/胸针</span>
+          <span class="helper-chip" onclick="fillExample('keychain')">钥匙扣</span>
+          <span class="helper-chip" onclick="fillExample('box')">包装盒</span>
+        </div>
+      </div>
 
-<!-- ================================================================ -->
-<!-- 模块6：三大核心技术引擎                                            -->
-<!-- ================================================================ -->
-<section id="tech" class="py-24 bg-white">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="text-center mb-16 reveal">
-      <span class="inline-block text-brand-600 font-mono text-xs tracking-widest uppercase mb-3">Core Tech Engines</span>
-      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900">三大核心技术引擎</h2>
-    </div>
-    <!-- 三引擎卡片 -->
-    <div class="grid md:grid-cols-3 gap-8 mb-16">
-      <div class="reveal card-hover bg-white rounded-2xl p-8 border border-slate-100 shadow-sm border-t-4 border-t-brand-500">
-        <div class="w-12 h-12 rounded-xl bg-brand-50 flex items-center justify-center mb-4">
-          <svg class="w-6 h-6 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10H12V2z"/><path d="M20.24 7.76A10 10 0 0 0 12 2v10h10a10 10 0 0 0-1.76-4.24z"/></svg>
+      <!-- Voice Input Panel -->
+      <div class="input-panel" id="panel-voice">
+        <div class="voice-panel-inner">
+          <button class="voice-btn" id="voiceBtn" onclick="toggleVoice()">🎤</button>
+          <div class="voice-label" id="voiceLabel">点击开始语音输入</div>
+          <div class="voice-transcript" id="voiceTranscript">语音识别内容将显示在这里...</div>
         </div>
-        <h3 class="text-lg font-bold text-slate-800 mb-2">创意量化引擎</h3>
-        <p class="text-sm text-slate-500 leading-relaxed">将创意图片/文字转化为标准化工程参数，包括材质、尺寸、工艺、颜色等维度的精确量化</p>
       </div>
-      <div class="reveal reveal-delay-1 card-hover bg-white rounded-2xl p-8 border border-slate-100 shadow-sm border-t-4 border-t-emerald-500">
-        <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center mb-4">
-          <svg class="w-6 h-6 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-        </div>
-        <h3 class="text-lg font-bold text-slate-800 mb-2">智能工艺编程引擎</h3>
-        <p class="text-sm text-slate-500 leading-relaxed">自动生成适配不同设备的 CNC/G-code 工艺指令，支持 3D 打印、激光切割、CNC 加工等多工艺</p>
-      </div>
-      <div class="reveal reveal-delay-2 card-hover bg-white rounded-2xl p-8 border border-slate-100 shadow-sm border-t-4 border-t-violet-500">
-        <div class="w-12 h-12 rounded-xl bg-violet-50 flex items-center justify-center mb-4">
-          <svg class="w-6 h-6 text-violet-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-        </div>
-        <h3 class="text-lg font-bold text-slate-800 mb-2">柔性制造调度引擎</h3>
-        <p class="text-sm text-slate-500 leading-relaxed">基于实时产能、设备状态、物流距离的智能订单分配与排产优化</p>
-      </div>
-    </div>
-    <!-- 技术架构表 -->
-    <div class="reveal">
-      <h3 class="text-lg font-bold text-slate-800 mb-4 text-center">四层技术架构</h3>
-      <table class="table-hover-row w-full text-sm border border-slate-200 rounded-xl overflow-hidden">
-        <thead><tr class="bg-slate-800 text-white"><th class="py-3 px-5 text-left font-medium w-32">层级</th><th class="py-3 px-5 text-left font-medium">核心技术</th></tr></thead>
-        <tbody class="divide-y divide-slate-100">
-          <tr><td class="py-3 px-5 font-semibold text-brand-600">应用层</td><td class="py-3 px-5">Web端卖家工作台、工厂管理后台、移动端小程序</td></tr>
-          <tr><td class="py-3 px-5 font-semibold text-brand-600">平台层</td><td class="py-3 px-5">AI量化引擎、工艺知识图谱、智能调度算法、质量预测模型</td></tr>
-          <tr><td class="py-3 px-5 font-semibold text-brand-600">边缘层</td><td class="py-3 px-5">边缘视觉质检节点、设备数据采集网关、实时通信中间件</td></tr>
-          <tr><td class="py-3 px-5 font-semibold text-brand-600">设备层</td><td class="py-3 px-5">CNC 加工中心、3D 打印集群、激光切割机、智能仓储系统</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
 
-<div class="section-divider"></div>
-
-<!-- ================================================================ -->
-<!-- 模块7：业务品类规划                                                -->
-<!-- ================================================================ -->
-<section id="category" class="py-24 bg-slate-50/60">
-  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="text-center mb-12 reveal">
-      <span class="inline-block text-brand-600 font-mono text-xs tracking-widest uppercase mb-3">Category Roadmap</span>
-      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900">业务品类规划</h2>
-    </div>
-    <div class="reveal overflow-x-auto">
-      <table class="table-hover-row w-full text-sm border border-slate-200 rounded-xl overflow-hidden bg-white">
-        <thead><tr class="bg-brand-600 text-white"><th class="py-3 px-5 text-left font-medium">阶段</th><th class="py-3 px-5 text-left font-medium">核心品类</th><th class="py-3 px-5 text-center font-medium">技术难度</th></tr></thead>
-        <tbody class="divide-y divide-slate-100">
-          <tr><td class="py-3 px-5 font-semibold">MVP 验证期</td><td class="py-3 px-5">定制手机壳、亚克力摆件、金属铭牌</td><td class="py-3 px-5 text-center"><span class="star-on">★</span><span class="star-off">★</span><span class="star-off">★</span></td></tr>
-          <tr><td class="py-3 px-5 font-semibold">品类拓展期</td><td class="py-3 px-5">定制家具配件、文创产品、包装礼盒</td><td class="py-3 px-5 text-center"><span class="star-on">★★</span><span class="star-off">★</span></td></tr>
-          <tr><td class="py-3 px-5 font-semibold">成熟扩展期</td><td class="py-3 px-5">电子外壳、汽车改装件、医疗器械配件</td><td class="py-3 px-5 text-center"><span class="star-on">★★★</span></td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
-
-<div class="section-divider"></div>
-
-<!-- ================================================================ -->
-<!-- 模块8：五大核心竞争优势 + 竞品对比                                  -->
-<!-- ================================================================ -->
-<section id="advantage" class="py-24 bg-white">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="text-center mb-16 reveal">
-      <span class="inline-block text-brand-600 font-mono text-xs tracking-widest uppercase mb-3">Competitive Advantages</span>
-      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900">五大核心竞争优势</h2>
-    </div>
-    <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-6 mb-16">
-      <div class="reveal card-hover bg-brand-50 rounded-xl p-6 text-center">
-        <div class="text-2xl font-display font-bold text-brand-600 mb-2">01</div>
-        <h4 class="font-semibold text-slate-800 mb-1">全链路数字化闭环</h4>
-        <p class="text-xs text-slate-500">从创意到交付全数字化，消除信息断层</p>
-      </div>
-      <div class="reveal reveal-delay-1 card-hover bg-brand-50 rounded-xl p-6 text-center">
-        <div class="text-2xl font-display font-bold text-brand-600 mb-2">02</div>
-        <h4 class="font-semibold text-slate-800 mb-1">AI 柔性排产</h4>
-        <p class="text-xs text-slate-500">智能订单分配与动态排产优化</p>
-      </div>
-      <div class="reveal reveal-delay-2 card-hover bg-brand-50 rounded-xl p-6 text-center">
-        <div class="text-2xl font-display font-bold text-brand-600 mb-2">03</div>
-        <h4 class="font-semibold text-slate-800 mb-1">中立第三方</h4>
-        <p class="text-xs text-slate-500">非竞争关系，上下游均信任</p>
-      </div>
-      <div class="reveal reveal-delay-3 card-hover bg-brand-50 rounded-xl p-6 text-center">
-        <div class="text-2xl font-display font-bold text-brand-600 mb-2">04</div>
-        <h4 class="font-semibold text-slate-800 mb-1">1 件起订</h4>
-        <p class="text-xs text-slate-500">极致柔性，打破传统起订量壁垒</p>
-      </div>
-      <div class="reveal reveal-delay-4 card-hover bg-brand-50 rounded-xl p-6 text-center">
-        <div class="text-2xl font-display font-bold text-brand-600 mb-2">05</div>
-        <h4 class="font-semibold text-slate-800 mb-1">边缘视觉品控</h4>
-        <p class="text-xs text-slate-500">AI 实时质检，品质全程可追溯</p>
-      </div>
-    </div>
-    <!-- 竞品对比 -->
-    <div class="reveal">
-      <h3 class="text-lg font-bold text-slate-800 mb-4 text-center">竞品全景对比</h3>
-      <div class="overflow-x-auto">
-        <table class="table-hover-row w-full text-sm border border-slate-200 rounded-xl overflow-hidden">
-          <thead><tr class="bg-slate-800 text-white">
-            <th class="py-3 px-4 text-left font-medium">维度</th>
-            <th class="py-3 px-4 text-center font-medium">1688</th>
-            <th class="py-3 px-4 text-center font-medium">AI生图工具</th>
-            <th class="py-3 px-4 text-center font-medium">平台供应链</th>
-            <th class="py-3 px-4 text-center font-medium">自有工厂</th>
-            <th class="py-3 px-4 text-center font-medium bg-brand-700">智绘工坊</th>
-          </tr></thead>
-          <tbody class="divide-y divide-slate-100">
-            <tr><td class="py-3 px-4 font-medium">创意→生产</td><td class="text-center">✗</td><td class="text-center">△</td><td class="text-center">✗</td><td class="text-center">✗</td><td class="text-center text-emerald-600 font-bold">✓</td></tr>
-            <tr><td class="py-3 px-4 font-medium">柔性起订</td><td class="text-center">✗</td><td class="text-center">—</td><td class="text-center">△</td><td class="text-center">△</td><td class="text-center text-emerald-600 font-bold">✓</td></tr>
-            <tr><td class="py-3 px-4 font-medium">智能品控</td><td class="text-center">✗</td><td class="text-center">—</td><td class="text-center">✗</td><td class="text-center">△</td><td class="text-center text-emerald-600 font-bold">✓</td></tr>
-            <tr><td class="py-3 px-4 font-medium">工艺匹配</td><td class="text-center">✗</td><td class="text-center">✗</td><td class="text-center">✗</td><td class="text-center">△</td><td class="text-center text-emerald-600 font-bold">✓</td></tr>
-            <tr><td class="py-3 px-4 font-medium">数据驱动</td><td class="text-center">△</td><td class="text-center">△</td><td class="text-center">△</td><td class="text-center">✗</td><td class="text-center text-emerald-600 font-bold">✓</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</section>
-
-<div class="section-divider"></div>
-
-<!-- ================================================================ -->
-<!-- 模块9：核心技术护城河                                              -->
-<!-- ================================================================ -->
-<section id="moat" class="py-24 bg-slate-50/60">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="text-center mb-16 reveal">
-      <span class="inline-block text-brand-600 font-mono text-xs tracking-widest uppercase mb-3">Tech Moat</span>
-      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900">六大核心技术护城河</h2>
-    </div>
-    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-      <!-- 1 -->
-      <div class="reveal card-hover bg-white rounded-2xl p-7 border border-slate-100 shadow-sm">
-        <div class="w-10 h-10 rounded-lg bg-brand-100 flex items-center justify-center mb-4">
-          <svg class="w-5 h-5 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/><path d="M21 3v5h-5"/></svg>
-        </div>
-        <h4 class="font-bold text-slate-800 mb-1">数据飞轮</h4>
-        <p class="text-sm text-slate-500">生产数据持续反哺 AI 模型，平台使用越多、模型越精准</p>
-      </div>
-      <!-- 2 -->
-      <div class="reveal reveal-delay-1 card-hover bg-white rounded-2xl p-7 border border-slate-100 shadow-sm">
-        <div class="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center mb-4">
-          <svg class="w-5 h-5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
-        </div>
-        <h4 class="font-bold text-slate-800 mb-1">技术研发</h4>
-        <p class="text-sm text-slate-500">多模态 AI 与工业 know-how 深度耦合，技术门槛高</p>
-      </div>
-      <!-- 3 -->
-      <div class="reveal reveal-delay-2 card-hover bg-white rounded-2xl p-7 border border-slate-100 shadow-sm">
-        <div class="w-10 h-10 rounded-lg bg-violet-100 flex items-center justify-center mb-4">
-          <svg class="w-5 h-5 text-violet-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
-        </div>
-        <h4 class="font-bold text-slate-800 mb-1">供应链网络</h4>
-        <p class="text-sm text-slate-500">优质工厂资源网络效应，先发优势形成正向循环</p>
-      </div>
-      <!-- 4 -->
-      <div class="reveal card-hover bg-white rounded-2xl p-7 border border-slate-100 shadow-sm">
-        <div class="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center mb-4">
-          <svg class="w-5 h-5 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-        </div>
-        <h4 class="font-bold text-slate-800 mb-1">行业经验</h4>
-        <p class="text-sm text-slate-500">跨品类工艺知识图谱持续积累，经验壁垒不可复制</p>
-      </div>
-      <!-- 5 -->
-      <div class="reveal reveal-delay-1 card-hover bg-white rounded-2xl p-7 border border-slate-100 shadow-sm">
-        <div class="w-10 h-10 rounded-lg bg-rose-100 flex items-center justify-center mb-4">
-          <svg class="w-5 h-5 text-rose-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        </div>
-        <h4 class="font-bold text-slate-800 mb-1">中立信任</h4>
-        <p class="text-sm text-slate-500">平台模式不做生产、不做贸易，上下游均无利益冲突</p>
-      </div>
-      <!-- 6 -->
-      <div class="reveal reveal-delay-2 card-hover bg-white rounded-2xl p-7 border border-slate-100 shadow-sm">
-        <div class="w-10 h-10 rounded-lg bg-cyan-100 flex items-center justify-center mb-4">
-          <svg class="w-5 h-5 text-cyan-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-        </div>
-        <h4 class="font-bold text-slate-800 mb-1">用户粘性</h4>
-        <p class="text-sm text-slate-500">创意资产沉淀在平台，用户迁移成本高</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<div class="section-divider"></div>
-
-<!-- ================================================================ -->
-<!-- 模块10：商业模式与盈利模型                                         -->
-<!-- ================================================================ -->
-<section id="business" class="py-24 bg-white">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="text-center mb-16 reveal">
-      <span class="inline-block text-brand-600 font-mono text-xs tracking-widest uppercase mb-3">Business Model</span>
-      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900">商业模式与盈利模型</h2>
-    </div>
-    <!-- 客户细分 -->
-    <div class="reveal flex flex-wrap justify-center gap-4 mb-12">
-      <span class="px-4 py-2 bg-brand-50 text-brand-700 rounded-full text-sm font-medium">中小电商卖家</span>
-      <span class="px-4 py-2 bg-brand-50 text-brand-700 rounded-full text-sm font-medium">独立设计师 / 创作者</span>
-      <span class="px-4 py-2 bg-brand-50 text-brand-700 rounded-full text-sm font-medium">品牌方</span>
-      <span class="px-4 py-2 bg-brand-50 text-brand-700 rounded-full text-sm font-medium">源头工厂</span>
-    </div>
-    <!-- 三大收入来源 -->
-    <div class="grid md:grid-cols-3 gap-8">
-      <div class="reveal card-hover bg-gradient-to-br from-brand-50 to-white rounded-2xl p-8 border border-brand-100 text-center">
-        <div class="w-14 h-14 rounded-2xl bg-brand-600 flex items-center justify-center mx-auto mb-5">
-          <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-        </div>
-        <h3 class="text-lg font-bold text-slate-800 mb-2">SaaS 订阅</h3>
-        <p class="text-sm text-slate-500">卖家工作台按月/年订阅收费<br>基础版 / 专业版 / 企业版</p>
-      </div>
-      <div class="reveal reveal-delay-1 card-hover bg-gradient-to-br from-emerald-50 to-white rounded-2xl p-8 border border-emerald-100 text-center">
-        <div class="w-14 h-14 rounded-2xl bg-emerald-600 flex items-center justify-center mx-auto mb-5">
-          <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-        </div>
-        <h3 class="text-lg font-bold text-slate-800 mb-2">工厂技术服务费</h3>
-        <p class="text-sm text-slate-500">每笔订单收取 <strong>5%-15%</strong> 流水技术服务费<br>按品类和金额阶梯定价</p>
-      </div>
-      <div class="reveal reveal-delay-2 card-hover bg-gradient-to-br from-violet-50 to-white rounded-2xl p-8 border border-violet-100 text-center">
-        <div class="w-14 h-14 rounded-2xl bg-violet-600 flex items-center justify-center mx-auto mb-5">
-          <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-        </div>
-        <h3 class="text-lg font-bold text-slate-800 mb-2">硬件套件租售</h3>
-        <p class="text-sm text-slate-500">边缘质检设备、数据采集网关等硬件<br>支持租用或购买</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<div class="section-divider"></div>
-
-<!-- ================================================================ -->
-<!-- 模块11：平台三阶段演进路线                                         -->
-<!-- ================================================================ -->
-<section id="evolution" class="py-24 bg-slate-50/60">
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="text-center mb-16 reveal">
-      <span class="inline-block text-brand-600 font-mono text-xs tracking-widest uppercase mb-3">Platform Evolution</span>
-      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900">平台三阶段演进路线</h2>
-    </div>
-    <div class="grid md:grid-cols-3 gap-8">
-      <!-- Phase 1 -->
-      <div class="reveal relative">
-        <div class="bg-white rounded-2xl p-8 border border-slate-100 shadow-sm h-full">
-          <div class="flex items-center gap-3 mb-4">
-            <span class="w-8 h-8 rounded-full bg-brand-100 text-brand-600 font-display font-bold flex items-center justify-center text-sm">1</span>
-            <h3 class="font-bold text-slate-800">半自动阶段</h3>
-          </div>
-          <ul class="text-sm text-slate-500 space-y-2">
-            <li class="flex items-start gap-2"><span class="text-brand-400">•</span>AI 辅助设计转化</li>
-            <li class="flex items-start gap-2"><span class="text-brand-400">•</span>人工审核确认机制</li>
-            <li class="flex items-start gap-2"><span class="text-brand-400">•</span>标准化工艺模板库</li>
-          </ul>
-        </div>
-      </div>
-      <!-- Phase 2 -->
-      <div class="reveal reveal-delay-1 relative">
-        <div class="bg-white rounded-2xl p-8 border border-slate-100 shadow-sm h-full">
-          <div class="flex items-center gap-3 mb-4">
-            <span class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 font-display font-bold flex items-center justify-center text-sm">2</span>
-            <h3 class="font-bold text-slate-800">全自动阶段</h3>
-          </div>
-          <ul class="text-sm text-slate-500 space-y-2">
-            <li class="flex items-start gap-2"><span class="text-emerald-400">•</span>端到端 AI 驱动</li>
-            <li class="flex items-start gap-2"><span class="text-emerald-400">•</span>创意到生产指令全自动化</li>
-            <li class="flex items-start gap-2"><span class="text-emerald-400">•</span>无人值守订单流转</li>
-          </ul>
-        </div>
-      </div>
-      <!-- Phase 3 -->
-      <div class="reveal reveal-delay-2 relative">
-        <div class="bg-white rounded-2xl p-8 border border-slate-100 shadow-sm h-full">
-          <div class="flex items-center gap-3 mb-4">
-            <span class="w-8 h-8 rounded-full bg-violet-100 text-violet-600 font-display font-bold flex items-center justify-center text-sm">3</span>
-            <h3 class="font-bold text-slate-800">智能化阶段</h3>
-          </div>
-          <ul class="text-sm text-slate-500 space-y-2">
-            <li class="flex items-start gap-2"><span class="text-violet-400">•</span>自学习系统持续进化</li>
-            <li class="flex items-start gap-2"><span class="text-violet-400">•</span>工艺参数自优化</li>
-            <li class="flex items-start gap-2"><span class="text-violet-400">•</span>预测性生产与主动调度</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<div class="section-divider"></div>
-
-<!-- ================================================================ -->
-<!-- 模块12：落地实施规划                                               -->
-<!-- ================================================================ -->
-<section id="plan" class="py-24 bg-white">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="text-center mb-16 reveal">
-      <span class="inline-block text-brand-600 font-mono text-xs tracking-widest uppercase mb-3">Implementation Plan</span>
-      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900">落地实施规划</h2>
-    </div>
-    <div class="reveal overflow-x-auto mb-12">
-      <table class="table-hover-row w-full text-sm border border-slate-200 rounded-xl overflow-hidden">
-        <thead><tr class="bg-brand-600 text-white">
-          <th class="py-3 px-4 text-left font-medium">阶段</th>
-          <th class="py-3 px-4 text-left font-medium">周期</th>
-          <th class="py-3 px-4 text-left font-medium">核心任务</th>
-          <th class="py-3 px-4 text-left font-medium">里程碑</th>
-          <th class="py-3 px-4 text-left font-medium">验证指标</th>
-        </tr></thead>
-        <tbody class="divide-y divide-slate-100">
-          <tr>
-            <td class="py-3 px-4 font-semibold text-brand-600">技术验证期</td>
-            <td class="py-3 px-4">0-6 月</td>
-            <td class="py-3 px-4">核心算法开发、MVP 上线</td>
-            <td class="py-3 px-4">100+ 种子用户</td>
-            <td class="py-3 px-4">设计转化率 <strong>&gt;60%</strong></td>
-          </tr>
-          <tr>
-            <td class="py-3 px-4 font-semibold text-emerald-600">小规模落地期</td>
-            <td class="py-3 px-4">6-18 月</td>
-            <td class="py-3 px-4">接入 10+ 工厂、品类拓展</td>
-            <td class="py-3 px-4">月订单 1000+</td>
-            <td class="py-3 px-4">客户复购率 <strong>&gt;40%</strong></td>
-          </tr>
-          <tr>
-            <td class="py-3 px-4 font-semibold text-violet-600">扩展复制期</td>
-            <td class="py-3 px-4">18-36 月</td>
-            <td class="py-3 px-4">多城市复制、品类全覆盖</td>
-            <td class="py-3 px-4">月 GMV 破千万</td>
-            <td class="py-3 px-4">工厂利用率 <strong>&gt;85%</strong></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <!-- 冷启动策略 -->
-    <div class="reveal grid md:grid-cols-2 gap-8">
-      <div class="bg-brand-50 rounded-2xl p-6">
-        <h4 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
-          <svg class="w-5 h-5 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          卖家冷启动策略
-        </h4>
-        <ul class="text-sm text-slate-600 space-y-1.5">
-          <li>• 联合电商社群 KOL 推广，精准触达目标用户</li>
-          <li>• 提供首批免费打样，降低试用门槛</li>
-          <li>• 打造爆款案例，以案例驱动口碑传播</li>
-        </ul>
-      </div>
-      <div class="bg-emerald-50 rounded-2xl p-6">
-        <h4 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
-          <svg class="w-5 h-5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20h20M5 20V8l7-5 7 5v12"/><path d="M9 20v-4h6v4"/></svg>
-          工厂冷启动策略
-        </h4>
-        <ul class="text-sm text-slate-600 space-y-1.5">
-          <li>• 低服务费吸引优质工厂首批入驻</li>
-          <li>• 提供免费数字化改造补贴</li>
-          <li>• 以稳定订单流绑定长期合作关系</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<div class="section-divider"></div>
-
-<!-- ================================================================ -->
-<!-- 模块13：风险识别与应对                                             -->
-<!-- ================================================================ -->
-<section id="risk" class="py-24 bg-slate-50/60">
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="text-center mb-16 reveal">
-      <span class="inline-block text-brand-600 font-mono text-xs tracking-widest uppercase mb-3">Risk Management</span>
-      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900">风险识别与应对</h2>
-    </div>
-    <div class="reveal overflow-x-auto">
-      <table class="table-hover-row w-full text-sm border border-slate-200 rounded-xl overflow-hidden bg-white">
-        <thead><tr class="bg-slate-800 text-white">
-          <th class="py-3 px-4 text-left font-medium">风险类型</th>
-          <th class="py-3 px-4 text-left font-medium">风险描述</th>
-          <th class="py-3 px-4 text-center font-medium">等级</th>
-          <th class="py-3 px-4 text-left font-medium">应对策略</th>
-        </tr></thead>
-        <tbody class="divide-y divide-slate-100">
-          <tr>
-            <td class="py-3 px-4 font-semibold">技术风险</td>
-            <td class="py-3 px-4">AI 量化精度不足</td>
-            <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded text-xs bg-amber-100 text-amber-700 font-medium">中</span></td>
-            <td class="py-3 px-4">持续迭代模型 + 人工校准机制</td>
-          </tr>
-          <tr>
-            <td class="py-3 px-4 font-semibold">市场风险</td>
-            <td class="py-3 px-4">市场教育成本高</td>
-            <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded text-xs bg-amber-100 text-amber-700 font-medium">中</span></td>
-            <td class="py-3 px-4">从高需求痛点品类切入，案例驱动</td>
-          </tr>
-          <tr>
-            <td class="py-3 px-4 font-semibold">竞争风险</td>
-            <td class="py-3 px-4">大厂入局模仿</td>
-            <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded text-xs bg-red-100 text-red-700 font-medium">高</span></td>
-            <td class="py-3 px-4">快速构建数据壁垒与供应链网络</td>
-          </tr>
-          <tr>
-            <td class="py-3 px-4 font-semibold">品控风险</td>
-            <td class="py-3 px-4">交付质量不稳定</td>
-            <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded text-xs bg-amber-100 text-amber-700 font-medium">中</span></td>
-            <td class="py-3 px-4">边缘视觉质检 + 标准化工艺包</td>
-          </tr>
-          <tr>
-            <td class="py-3 px-4 font-semibold">跳单风险</td>
-            <td class="py-3 px-4">供需绕开平台交易</td>
-            <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded text-xs bg-amber-100 text-amber-700 font-medium">中</span></td>
-            <td class="py-3 px-4">增值服务绑定 + 信用体系构建</td>
-          </tr>
-          <tr>
-            <td class="py-3 px-4 font-semibold">知识产权风险</td>
-            <td class="py-3 px-4">创意设计被侵权</td>
-            <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded text-xs bg-red-100 text-red-700 font-medium">高</span></td>
-            <td class="py-3 px-4">区块链存证 + 水印技术 + 法律保障</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
-
-<div class="section-divider"></div>
-
-<!-- ================================================================ -->
-<!-- 模块14：社会价值与长期愿景                                         -->
-<!-- ================================================================ -->
-<section id="vision" class="py-24 bg-white">
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="text-center mb-16 reveal">
-      <span class="inline-block text-brand-600 font-mono text-xs tracking-widest uppercase mb-3">Vision</span>
-      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900">社会价值与长期愿景</h2>
-    </div>
-    <div class="grid sm:grid-cols-2 gap-8 mb-16">
-      <div class="reveal card-hover flex items-start gap-4 p-6 bg-slate-50 rounded-2xl">
-        <div class="w-10 h-10 rounded-lg bg-brand-100 flex items-center justify-center flex-shrink-0 mt-0.5">
-          <svg class="w-5 h-5 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20h20M5 20V8l7-5 7 5v12"/><path d="M9 20v-4h6v4"/></svg>
-        </div>
-        <div>
-          <h4 class="font-bold text-slate-800 mb-1">赋能中小制造企业</h4>
-          <p class="text-sm text-slate-500">帮助中小工厂获得数字化能力，提升生产效率与竞争力</p>
-        </div>
-      </div>
-      <div class="reveal reveal-delay-1 card-hover flex items-start gap-4 p-6 bg-slate-50 rounded-2xl">
-        <div class="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center flex-shrink-0 mt-0.5">
-          <svg class="w-5 h-5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        </div>
-        <div>
-          <h4 class="font-bold text-slate-800 mb-1">创造新型就业</h4>
-          <p class="text-sm text-slate-500">催生 AI 工艺师、数字质检员等新岗位，推动就业结构升级</p>
-        </div>
-      </div>
-      <div class="reveal card-hover flex items-start gap-4 p-6 bg-slate-50 rounded-2xl">
-        <div class="w-10 h-10 rounded-lg bg-violet-100 flex items-center justify-center flex-shrink-0 mt-0.5">
-          <svg class="w-5 h-5 text-violet-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-        </div>
-        <div>
-          <h4 class="font-bold text-slate-800 mb-1">推动绿色制造</h4>
-          <p class="text-sm text-slate-500">按需生产，大幅减少库存浪费和过度生产带来的环境负担</p>
-        </div>
-      </div>
-      <div class="reveal reveal-delay-1 card-hover flex items-start gap-4 p-6 bg-slate-50 rounded-2xl">
-        <div class="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center flex-shrink-0 mt-0.5">
-          <svg class="w-5 h-5 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-        </div>
-        <div>
-          <h4 class="font-bold text-slate-800 mb-1">助力国货创新</h4>
-          <p class="text-sm text-slate-500">降低创新门槛，让更多中小品牌实现从 0 到 1 的产品创新</p>
-        </div>
-      </div>
-    </div>
-    <!-- 愿景 -->
-    <div class="reveal text-center bg-gradient-to-br from-brand-950 to-brand-800 rounded-3xl p-12 text-white">
-      <h3 class="font-display text-2xl sm:text-3xl font-bold mb-4">长期愿景</h3>
-      <p class="text-brand-200 text-lg max-w-2xl mx-auto leading-relaxed">
-        成为全球领先的 AI 柔性制造产业基础设施平台<br>
-        让创意无界，让制造无限
-      </p>
-    </div>
-  </div>
-</section>
-
-<div class="section-divider"></div>
-
-<!-- ================================================================ -->
-<!-- 开发者信息（重点突出）                                              -->
-<!-- ================================================================ -->
-<section id="developer" class="py-24 bg-gradient-to-br from-brand-950 via-brand-900 to-brand-800 relative overflow-hidden">
-  <!-- 背景装饰 -->
-  <div class="absolute inset-0 opacity-10">
-    <div class="absolute top-10 left-10 w-64 h-64 rounded-full bg-brand-400 blur-3xl"></div>
-    <div class="absolute bottom-10 right-10 w-80 h-80 rounded-full bg-brand-300 blur-3xl"></div>
-  </div>
-  <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-    <div class="text-center mb-12">
-      <span class="inline-block text-brand-300 font-mono text-xs tracking-widest uppercase mb-3">Developer</span>
-      <h2 class="text-3xl sm:text-4xl font-bold text-white">开发者</h2>
-    </div>
-    <!-- 开发者卡片 -->
-    <div class="dev-glow rounded-3xl p-1">
-      <div class="dev-glow-inner bg-white rounded-3xl p-8 sm:p-12 text-center">
-        <!-- 头像占位 -->
-        <div class="w-20 h-20 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center mx-auto mb-6 shadow-lg shadow-brand-500/30">
-          <span class="text-white font-display font-bold text-2xl">W</span>
-        </div>
-        <h3 class="text-2xl font-bold text-slate-900 mb-2">威维</h3>
-        <p class="text-brand-600 font-medium text-sm mb-6">全栈开发者 </p>
-        <!-- 联系方式 -->
-        <div class="flex flex-col items-center gap-4">
-          <a href="mailto:ljw1335647838@outlook.com" class="inline-flex items-center gap-2 px-6 py-3 bg-brand-600 text-white rounded-full text-sm font-medium hover:bg-brand-700 transition-colors shadow-lg shadow-brand-600/25">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="M22 6l-10 7L2 6"/></svg>
-            ljw1335647838@outlook.com
-          </a>
-          <p class="text-slate-400 text-xs mt-2">欢迎技术交流、商务合作与投资咨询</p>
-        </div>
-        <!-- 分隔 -->
-        <div class="my-8 border-t border-slate-100"></div>
-        <!-- 合作邀请 -->
-        <div class="bg-brand-50 rounded-2xl p-6 text-left">
-          <h4 class="font-bold text-brand-800 mb-3 text-center">欢迎合作交流</h4>
-          <div class="grid sm:grid-cols-2 gap-3 text-sm text-slate-600">
-            <div class="flex items-center gap-2">
-              <span class="w-1.5 h-1.5 rounded-full bg-brand-400 flex-shrink-0"></span>
-              技术合作与联合开发
+      <!-- Drawing Panel -->
+      <div class="input-panel" id="panel-draw">
+        <div class="draw-panel-inner">
+          <div class="draw-canvas-wrap">
+            <canvas class="draw-canvas" id="drawCanvas"></canvas>
+            <div class="draw-tools">
+              <button class="draw-tool active" data-tool="pen" onclick="setDrawTool(this,'pen')">🖊 画笔</button>
+              <button class="draw-tool" data-tool="line" onclick="setDrawTool(this,'line')">📏 直线</button>
+              <button class="draw-tool" data-tool="rect" onclick="setDrawTool(this,'rect')">⬜ 矩形</button>
+              <button class="draw-tool" data-tool="circle" onclick="setDrawTool(this,'circle')">⭕ 圆形</button>
+              <button class="draw-tool" data-tool="eraser" onclick="setDrawTool(this,'eraser')">🧹 橡皮</button>
+              <button class="draw-tool" onclick="clearCanvas()">🗑 清空</button>
             </div>
-            <div class="flex items-center gap-2">
-              <span class="w-1.5 h-1.5 rounded-full bg-brand-400 flex-shrink-0"></span>
-              产业资源对接
+          </div>
+          <div class="draw-sidebar">
+            <div>
+              <h4>画笔粗细</h4>
+              <input type="range" class="stroke-slider" id="strokeWidth" min="1" max="20" value="3">
             </div>
-            <div class="flex items-center gap-2">
-              <span class="w-1.5 h-1.5 rounded-full bg-brand-400 flex-shrink-0"></span>
-              投资与战略咨询
+            <div>
+              <h4>颜色</h4>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <div class="color-pick" style="background:#1A2332" onclick="setDrawColor('#1A2332')"></div>
+                <div class="color-pick" style="background:#1565C0" onclick="setDrawColor('#1565C0')"></div>
+                <div class="color-pick" style="background:#EF5350" onclick="setDrawColor('#EF5350')"></div>
+                <div class="color-pick" style="background:#66BB6A" onclick="setDrawColor('#66BB6A')"></div>
+                <div class="color-pick" style="background:#FFA726" onclick="setDrawColor('#FFA726')"></div>
+                <div class="color-pick" style="background:#00BFA5" onclick="setDrawColor('#00BFA5')"></div>
+              </div>
             </div>
-            <div class="flex items-center gap-2">
-              <span class="w-1.5 h-1.5 rounded-full bg-brand-400 flex-shrink-0"></span>
-              工厂合作入驻
+            <div style="font-size:12px;color:var(--text-muted);line-height:1.6">
+              支持鼠标绘制<br>触屏设备支持手指绘制<br>草图将自动上传并转换为3D模型
             </div>
           </div>
         </div>
       </div>
     </div>
+
+    <div class="generate-bar reveal">
+      <button class="btn-generate" id="generateBtn" onclick="generate3DModel()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        AI 智能生成 3D 模型
+      </button>
+    </div>
   </div>
 </section>
 
-<!-- ================================================================ -->
-<!-- Footer                                                            -->
-<!-- ================================================================ -->
-<footer class="bg-slate-950 text-slate-400 py-12">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-      <div class="flex items-center gap-2">
-        <div class="w-7 h-7 rounded-md bg-brand-600 flex items-center justify-center">
-          <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+<!-- ==================== 3D MODEL SECTION ==================== -->
+<section class="section model-section" id="model">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-tag">AI 建模</div>
+      <h2 class="section-title">三维模型智能生成</h2>
+      <p class="section-subtitle">自动标注全部尺寸参数，可视化校验一目了然</p>
+    </div>
+
+    <div class="model-preview reveal" id="modelPreview">
+      <div class="model-preview-grid"></div>
+      <div class="model-3d-container">
+        <div id="modelPlaceholder" class="model-placeholder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05"/><path d="M12 22.08V12"/></svg>
+          <span>请先在上方输入创意后生成模型</span>
         </div>
-        <span class="font-display font-bold text-white text-sm">智绘工坊</span>
+        <div id="modelLoading" class="model-loading">
+          <div class="loader-ring"></div>
+          <div style="font-size:14px;font-weight:600">AI 正在构建三维模型...</div>
+          <div class="model-loading-bar"><div class="model-loading-fill" id="modelLoadingFill"></div></div>
+          <div style="font-size:12px;color:var(--text-muted)" id="modelLoadingText">解析创意输入中...</div>
+        </div>
+        <div id="modelResult" style="display:none;width:100%">
+          <div style="text-align:center;margin-bottom:20px">
+            <div style="width:200px;height:180px;margin:0 auto;background:linear-gradient(135deg,#e3ecfa,#d0e0f7);border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:center;font-size:64px;animation:float-model 4s ease-in-out infinite;border:1px solid var(--border-light)">
+              📦
+            </div>
+            <div style="margin-top:8px;font-size:12px;color:var(--accent);font-weight:600">✅ 模型生成完毕</div>
+          </div>
+          <div class="model-params">
+            <h4 style="font-size:14px;font-weight:700;margin-bottom:12px">📐 自动标注参数</h4>
+            <div class="params-grid" id="paramsGrid"></div>
+          </div>
+          <div style="margin-top:20px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+            <button class="btn-primary" onclick="showConfirmModal()" style="font-size:13px;padding:10px 24px">确认图纸 & 继续</button>
+            <button class="btn-outline" onclick="regenerate()" style="font-size:13px;padding:10px 24px">🔄 重新生成</button>
+          </div>
+        </div>
       </div>
-      <div class="text-center sm:text-right text-xs">
-        <p>开发者：<strong class="text-white">威维</strong> &nbsp;|&nbsp; <a href="mailto:ljw1335647838@outlook.com" class="hover:text-white transition-colors">ljw1335647838@outlook.com</a></p>
-        <p class="mt-1">&copy; 2024-2025 智绘工坊 ZhiHui Workshop. All Rights Reserved.</p>
-        <p class="mt-0.5 text-slate-500">本站所有内容受著作权法保护，未经授权禁止复制、转载或使用</p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== CONFIRM MODAL ==================== -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">📋 图纸确认校验</h3>
+      <button class="modal-close" onclick="closeConfirmModal()">✕</button>
+    </div>
+    <div class="modal-body" id="confirmBody"></div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="regenerate();closeConfirmModal()" style="font-size:13px;padding:8px 20px">🔄 退回修改</button>
+      <button class="btn-primary" onclick="confirmDrawing()" style="font-size:13px;padding:8px 20px">✅ 确认图纸</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MATERIAL SECTION ==================== -->
+<section class="section material-section" id="material">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-tag">工艺选择</div>
+      <h2 class="section-title">材质 & 加工工艺库</h2>
+      <p class="section-subtitle">每个材质附带成本、特性与起订量说明，按需组合</p>
+    </div>
+
+    <h3 class="reveal" style="font-size:16px;font-weight:700;margin-bottom:16px">🧱 材质选择（单选）</h3>
+    <div class="material-grid reveal" id="materialGrid">
+      <div class="material-card" onclick="selectMaterial(this,'plastic')">
+        <div class="material-icon">🧪</div>
+        <div class="material-name">工程塑料</div>
+        <div class="material-desc">ABS/PP/PC等多种可选，轻便耐摔，适合大批量注塑成型</div>
+        <div class="material-meta">
+          <span>💰 ¥0.5-2/件</span>
+          <span>📦 起订100</span>
+        </div>
+      </div>
+      <div class="material-card" onclick="selectMaterial(this,'metal')">
+        <div class="material-icon">⚙️</div>
+        <div class="material-name">金属合金</div>
+        <div class="material-desc">铝合金/不锈钢/锌合金，高强度耐腐蚀，质感高端</div>
+        <div class="material-meta">
+          <span>💰 ¥3-15/件</span>
+          <span>📦 起订200</span>
+        </div>
+      </div>
+      <div class="material-card" onclick="selectMaterial(this,'wood')">
+        <div class="material-icon">🪵</div>
+        <div class="material-name">实木/竹材</div>
+        <div class="material-desc">天然纹理，环保可降解，适合文创/礼品定制</div>
+        <div class="material-meta">
+          <span>💰 ¥2-8/件</span>
+          <span>📦 起订100</span>
+        </div>
+      </div>
+      <div class="material-card" onclick="selectMaterial(this,'acrylic')">
+        <div class="material-icon">💎</div>
+        <div class="material-name">亚克力</div>
+        <div class="material-desc">透明度高，可染色/雕刻，适合展示品与装饰品</div>
+        <div class="material-meta">
+          <span>💰 ¥1-5/件</span>
+          <span>📦 起订50</span>
+        </div>
+      </div>
+      <div class="material-card" onclick="selectMaterial(this,'fabric')">
+        <div class="material-icon">🧵</div>
+        <div class="material-name">布艺/皮革</div>
+        <div class="material-desc">柔软舒适，支持刺绣/印花，适合包袋与配饰</div>
+        <div class="material-meta">
+          <span>💰 ¥3-12/件</span>
+          <span>📦 起订100</span>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="reveal mt-32" style="font-size:16px;font-weight:700;margin-bottom:16px">🔧 加工工艺（单选）</h3>
+    <div class="process-grid reveal" id="processGrid">
+      <div class="process-card" onclick="selectProcess(this,'injection')">
+        <div class="process-icon">🏭</div>
+        <div class="process-name">注塑成型</div>
+        <div class="process-detail">适合大批量 · 精度高</div>
+      </div>
+      <div class="process-card" onclick="selectProcess(this,'stamp')">
+        <div class="process-icon">🔨</div>
+        <div class="process-name">冲压加工</div>
+        <div class="process-detail">金属薄板 · 效率高</div>
+      </div>
+      <div class="process-card" onclick="selectProcess(this,'laser')">
+        <div class="process-icon">⚡</div>
+        <div class="process-name">激光切割</div>
+        <div class="process-detail">精密切割 · 小批量</div>
+      </div>
+      <div class="process-card" onclick="selectProcess(this,'3dprint')">
+        <div class="process-icon">🖨️</div>
+        <div class="process-name">3D打印</div>
+        <div class="process-detail">最低1件 · 快速原型</div>
+      </div>
+      <div class="process-card" onclick="selectProcess(this,'print')">
+        <div class="process-icon">🎨</div>
+        <div class="process-name">UV印刷</div>
+        <div class="process-detail">全彩图案 · 平面/曲面</div>
+      </div>
+      <div class="process-card" onclick="selectProcess(this,'engrave')">
+        <div class="process-icon">✂️</div>
+        <div class="process-name">CNC雕刻</div>
+        <div class="process-detail">高精度 · 立体造型</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== FACTORY MATCHING ==================== -->
+<section class="section factory-section" id="factory">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-tag">智能匹配</div>
+      <h2 class="section-title">AI 智能工厂匹配</h2>
+      <p class="section-subtitle">根据产品参数、工艺需求与预算，算法自动筛选最优工厂</p>
+    </div>
+
+    <div class="factory-criteria reveal">
+      <div class="criteria-card">
+        <div class="criteria-label">订单数量</div>
+        <select class="criteria-select" id="criteriaQty">
+          <option>100-500件</option>
+          <option>500-2000件</option>
+          <option>2000-10000件</option>
+        </select>
+      </div>
+      <div class="criteria-card">
+        <div class="criteria-label">预算范围</div>
+        <select class="criteria-select" id="criteriaBudget">
+          <option>¥1,000以下</option>
+          <option>¥1,000-5,000</option>
+          <option>¥5,000-20,000</option>
+          <option>¥20,000以上</option>
+        </select>
+      </div>
+      <div class="criteria-card">
+        <div class="criteria-label">交付周期</div>
+        <select class="criteria-select" id="criteriaTime">
+          <option>3天内</option>
+          <option>7天内</option>
+          <option>15天内</option>
+          <option>不限</option>
+        </select>
+      </div>
+      <div class="criteria-card" style="display:flex;align-items:flex-end">
+        <button class="btn-primary" onclick="matchFactories()" style="width:100%;font-size:13px;padding:10px">🔍 智能匹配工厂</button>
+      </div>
+    </div>
+
+    <div class="factory-list reveal" id="factoryList">
+      <div class="factory-card">
+        <div class="factory-rank top">1</div>
+        <div class="factory-info">
+          <h4>深圳市鑫辉精密制造有限公司</h4>
+          <div class="factory-meta">
+            <span>📍 深圳宝安</span>
+            <span>⏱ 5-7天交付</span>
+            <span>📦 起订100件</span>
+            <span>⭐ 4.9分</span>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:6px">擅长：注塑成型 · 激光切割 · 亚克力加工 | 已完成3,200+订单</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+          <div class="factory-score">
+            <div class="score-num">96</div>
+            <div class="score-label">综合评分</div>
+          </div>
+          <div class="factory-price">
+            <div class="factory-price-num">¥2.8/件</div>
+            <div class="factory-price-label">参考报价</div>
+          </div>
+        </div>
+      </div>
+      <div class="factory-card">
+        <div class="factory-rank">2</div>
+        <div class="factory-info">
+          <h4>东莞市创意达科技有限公司</h4>
+          <div class="factory-meta">
+            <span>📍 东莞长安</span>
+            <span>⏱ 7-10天交付</span>
+            <span>📦 起订200件</span>
+            <span>⭐ 4.8分</span>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:6px">擅长：3D打印 · CNC雕刻 · 手板制作 | 已完成2,100+订单</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+          <div class="factory-score">
+            <div class="score-num">91</div>
+            <div class="score-label">综合评分</div>
+          </div>
+          <div class="factory-price">
+            <div class="factory-price-num">¥3.5/件</div>
+            <div class="factory-price-label">参考报价</div>
+          </div>
+        </div>
+      </div>
+      <div class="factory-card">
+        <div class="factory-rank">3</div>
+        <div class="factory-info">
+          <h4>佛山市优品工坊制造厂</h4>
+          <div class="factory-meta">
+            <span>📍 佛山南海</span>
+            <span>⏱ 10-15天交付</span>
+            <span>📦 起订50件</span>
+            <span>⭐ 4.7分</span>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:6px">擅长：UV印刷 · 布艺定制 · 礼品包装 | 已完成1,800+订单</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+          <div class="factory-score">
+            <div class="score-num">87</div>
+            <div class="score-label">综合评分</div>
+          </div>
+          <div class="factory-price">
+            <div class="factory-price-num">¥1.9/件</div>
+            <div class="factory-price-label">参考报价</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== ORDER TRACKING ==================== -->
+<section class="section order-section" id="order">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-tag">订单管理</div>
+      <h2 class="section-title">订单全流程跟踪</h2>
+      <p class="section-subtitle">五大节点可视化进度，实时掌握每一步状态</p>
+    </div>
+
+    <div class="order-tracker reveal">
+      <div class="tracker-steps">
+        <div class="tracker-line"><div class="tracker-line-fill" id="trackerFill"></div></div>
+        <div class="tracker-step done" data-step="1">
+          <div class="tracker-dot">✏️</div>
+          <div class="tracker-step-label">建模完成</div>
+        </div>
+        <div class="tracker-step done" data-step="2">
+          <div class="tracker-dot">🏭</div>
+          <div class="tracker-step-label">工厂接单</div>
+        </div>
+        <div class="tracker-step active" data-step="3">
+          <div class="tracker-dot">⚙️</div>
+          <div class="tracker-step-label">生产中</div>
+        </div>
+        <div class="tracker-step" data-step="4">
+          <div class="tracker-dot">🔍</div>
+          <div class="tracker-step-label">质检</div>
+        </div>
+        <div class="tracker-step" data-step="5">
+          <div class="tracker-dot">📦</div>
+          <div class="tracker-step-label">发货</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="order-cards reveal" style="margin-top:40px">
+      <div class="order-card">
+        <div class="order-card-id">#ZH-2025-0892</div>
+        <div class="order-card-title">樱花木质杯垫 x 500</div>
+        <div class="order-card-status status-producing">⚙️ 生产中</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:8px">预计 2025-06-28 交付</div>
+      </div>
+      <div class="order-card" style="border-left-color:var(--success)">
+        <div class="order-card-id">#ZH-2025-0856</div>
+        <div class="order-card-title">亚克力钥匙扣 x 1000</div>
+        <div class="order-card-status status-shipped">📦 已发货</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:8px">顺丰 SF1234567890</div>
+      </div>
+      <div class="order-card" style="border-left-color:var(--warning)">
+        <div class="order-card-id">#ZH-2025-0901</div>
+        <div class="order-card-title">金属徽章 x 200</div>
+        <div class="order-card-status status-modeling">✏️ 建模中</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:8px">AI建模预计2小时完成</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== AFTER-SALES ==================== -->
+<section class="section aftersales-section" id="aftersales">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-tag">售后保障</div>
+      <h2 class="section-title">在线售后服务</h2>
+      <p class="section-subtitle">全流程售后支持，尺寸修改、返工协商一站式解决</p>
+    </div>
+
+    <div class="aftersales-grid reveal">
+      <div class="aftersales-form">
+        <h3 style="font-size:16px;font-weight:700;margin-bottom:8px">📝 提交售后工单</h3>
+        <div class="form-group">
+          <label>订单编号</label>
+          <input class="form-input" type="text" placeholder="例：#ZH-2025-0892">
+        </div>
+        <div class="form-group">
+          <label>售后类型</label>
+          <select class="form-select">
+            <option>尺寸偏差修改</option>
+            <option>材质不符</option>
+            <option>工艺问题</option>
+            <option>返工协商</option>
+            <option>其他</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>问题描述</label>
+          <textarea class="form-textarea" placeholder="请详细描述问题..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>上传图片/文件</label>
+          <input class="form-input" type="file" accept="image/*" multiple style="padding:8px 12px">
+        </div>
+        <button class="btn-primary" onclick="submitAftersales()" style="align-self:flex-start;font-size:13px">提交工单</button>
+      </div>
+
+      <div class="aftersales-channels">
+        <h3 style="font-size:16px;font-weight:700;margin-bottom:8px">📞 联系客服</h3>
+        <div class="channel-card" onclick="showToast('正在接入在线客服...','success')">
+          <div class="channel-icon">💬</div>
+          <div class="channel-info">
+            <h4>在线文字咨询</h4>
+            <p>工作日 9:00-21:00 · 平均响应 < 30秒</p>
+          </div>
+        </div>
+        <div class="channel-card" onclick="showToast('正在转接语音客服...','success')">
+          <div class="channel-icon">📞</div>
+          <div class="channel-info">
+            <h4>语音客服</h4>
+            <p>400-888-6688 · 7 x 12小时服务</p>
+          </div>
+        </div>
+        <div class="channel-card" onclick="showToast('正在打开工厂协商窗口...','success')">
+          <div class="channel-icon">🏭</div>
+          <div class="channel-info">
+            <h4>工厂直接协商</h4>
+            <p>已确认订单可直接与工厂沟通生产细节</p>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;padding:16px;background:var(--surface);border-radius:var(--radius)">
+          <h4 style="font-size:13px;font-weight:700;margin-bottom:8px">🕐 最近工单状态</h4>
+          <div style="font-size:12px;color:var(--text-secondary);line-height:2">
+            <div><span style="color:var(--success)">●</span> #ZH-2025-0856 尺寸修改 — 已完成</div>
+            <div><span style="color:var(--warning)">●</span> #ZH-2025-0812 返工协商 — 处理中</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== AUXILIARY ==================== -->
+<section class="section section-alt" id="aux">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-tag">辅助工具</div>
+      <h2 class="section-title">更多实用功能</h2>
+    </div>
+    <div class="aux-grid reveal">
+      <div class="aux-card" onclick="showToast('模型收藏夹已打开')">
+        <div class="aux-icon">⭐</div>
+        <div class="aux-title">创意模型收藏</div>
+        <div class="aux-desc">保存历史创意模型，随时调取复用，支持版本对比管理</div>
+      </div>
+      <div class="aux-card" onclick="showToast('PDF导出中...','success')">
+        <div class="aux-icon">📄</div>
+        <div class="aux-title">图纸 PDF 导出</div>
+        <div class="aux-desc">一键导出完整参数图纸 PDF，可直接发给工厂生产</div>
+      </div>
+      <div class="aux-card" onclick="showToast('报价对比表已打开')">
+        <div class="aux-icon">📊</div>
+        <div class="aux-title">报价对比表格</div>
+        <div class="aux-desc">多家工厂报价并排对比，价格、周期、评价一目了然</div>
+      </div>
+      <div class="aux-card" onclick="showToast('草稿已保存','success')">
+        <div class="aux-icon">💾</div>
+        <div class="aux-title">创意草稿保存</div>
+        <div class="aux-desc">未完成的创意自动存档，下次登录继续编辑</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== DEVELOPER SECTION ==================== -->
+<section class="section developer-section" id="developer">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-tag" style="background:rgba(100,255,218,0.1);color:var(--accent-light)">开发者</div>
+      <h2 class="section-title" style="color:#fff">联系开发者</h2>
+      <p class="section-subtitle" style="color:rgba(255,255,255,0.6)">欢迎合作交流，共同推动小单定制行业创新</p>
+    </div>
+    <div class="developer-card reveal">
+      <div class="developer-avatar">维</div>
+      <div class="developer-name">威维</div>
+      <div class="developer-role">全栈开发者 </div>
+      <p class="developer-bio">专注 Web 全栈开发与 AI 应用落地，致力于用技术赋能小微企业数字化转型。<br>智绘工坊从创意到量产的全链路解决方案，全部由威维独立设计与开发。</p>
+      <a class="developer-email" href="mailto:ljw1335647838@outlook.com">
+        ✉️ ljw1335647838@outlook.com
+      </a>
+      <div>
+        <a class="developer-cta" href="mailto:ljw1335647838@outlook.com?subject=智绘工坊合作洽谈">
+          🤝 欢迎合作交流
+        </a>
+      </div>
+      <div class="developer-copyright">
+        &copy; 2025 威维 · 智绘工坊 版权所有 &amp; 保留所有权利
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== FOOTER ==================== -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none"><rect x="2" y="2" width="28" height="28" rx="6" fill="#1565C0"/><path d="M8 22L16 10L24 22" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="18" r="3" fill="#64FFDA"/></svg>
+          智绘工坊
+        </div>
+        <p class="footer-desc">小微企业电商小批量定制创意落地平台。低起订量、AI驱动、一键从创意到量产。</p>
+      </div>
+      <div class="footer-col">
+        <h4>产品功能</h4>
+        <a href="#input">创意输入</a>
+        <a href="#model">AI 3D建模</a>
+        <a href="#material">材质工艺</a>
+        <a href="#factory">工厂匹配</a>
+      </div>
+      <div class="footer-col">
+        <h4>服务中心</h4>
+        <a href="#order">订单跟踪</a>
+        <a href="#aftersales">售后服务</a>
+        <a href="#aux">辅助工具</a>
+        <a href="#developer">联系开发者</a>
+      </div>
+      <div class="footer-col">
+        <h4>联系我们</h4>
+        <a href="mailto:ljw1335647838@outlook.com">开发者邮箱</a>
+        <a href="#">帮助中心</a>
+        <a href="#">隐私政策</a>
+        <a href="#">服务协议</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copyright">
+        &copy; 2025 <strong>威维</strong> · 智绘工坊. All Rights Reserved. 版权所有，侵权必究。
+      </div>
+      <div style="font-size:11px;color:rgba(255,255,255,0.3)">
+        Designed & Developed by 威维 | ljw1335647838@outlook.com
       </div>
     </div>
   </div>
 </footer>
 
-<!-- ================================================================ -->
-<!-- JavaScript                                                        -->
-<!-- ================================================================ -->
+<!-- ==================== JAVASCRIPT ==================== -->
 <script>
-(function(){
-  'use strict';
+// ==================== LOADING ====================
+window.addEventListener('load', function() {
+  setTimeout(function() {
+    document.getElementById('loading-overlay').classList.add('hidden');
+  }, 600);
+});
 
-  /* -------- 1. 导航栏滚动阴影 -------- */
-  const navbar = document.getElementById('navbar');
-  window.addEventListener('scroll', () => {
-    navbar.classList.toggle('scrolled', window.scrollY > 30);
-  }, { passive: true });
-
-  /* -------- 2. 手机菜单点击关闭 -------- */
-  document.querySelectorAll('#mobileMenu a').forEach(link => {
-    link.addEventListener('click', () => {
-      document.getElementById('mobileMenu').classList.add('hidden');
-    });
-  });
-
-  /* -------- 3. 滚动入场动画 (Intersection Observer) -------- */
-  const reveals = document.querySelectorAll('.reveal');
-  const revealObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('active');
-      }
-    });
-  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-  reveals.forEach(el => revealObserver.observe(el));
-
-  /* -------- 4. 数字计数动画 -------- */
-  const counters = document.querySelectorAll('.counter');
-  const counterObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const el = entry.target;
-        const target = parseInt(el.dataset.target, 10);
-        let current = 0;
-        const step = Math.ceil(target / 60);
-        const timer = setInterval(() => {
-          current += step;
-          if (current >= target) {
-            current = target;
-            clearInterval(timer);
-          }
-          el.textContent = current.toLocaleString();
-        }, 25);
-        counterObserver.unobserve(el);
-      }
-    });
-  }, { threshold: 0.5 });
-  counters.forEach(el => counterObserver.observe(el));
-
-  /* -------- 5. 导航高亮当前板块 -------- */
-  const sections = document.querySelectorAll('section[id]');
-  const navLinks = document.querySelectorAll('.nav-link');
-  const sectionObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const id = entry.target.id;
-        navLinks.forEach(link => {
-          link.classList.toggle('active', link.getAttribute('href') === '#' + id);
-        });
-      }
-    });
-  }, { threshold: 0.3, rootMargin: '-80px 0px -50% 0px' });
-  sections.forEach(s => sectionObserver.observe(s));
-
-  /* -------- 6. Hero Canvas 粒子/网络动画 -------- */
-  const canvas = document.getElementById('hero-canvas');
-  if (canvas) {
-    const ctx = canvas.getContext('2d');
-    let w, h, particles = [];
-    const PARTICLE_COUNT = 80;
-    const MAX_DIST = 140;
-
-    function resize() {
-      w = canvas.width = canvas.offsetWidth;
-      h = canvas.height = canvas.offsetHeight;
-    }
-    resize();
-    window.addEventListener('resize', resize);
-
-    class Particle {
-      constructor() {
-        this.x = Math.random() * w;
-        this.y = Math.random() * h;
-        this.vx = (Math.random() - 0.5) * 0.5;
-        this.vy = (Math.random() - 0.5) * 0.5;
-        this.r = Math.random() * 2 + 0.5;
-      }
-      update() {
-        this.x += this.vx;
-        this.y += this.vy;
-        if (this.x < 0 || this.x > w) this.vx *= -1;
-        if (this.y < 0 || this.y > h) this.vy *= -1;
-      }
-      draw() {
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(147,197,253,0.6)';
-        ctx.fill();
-      }
-    }
-
-    for (let i = 0; i < PARTICLE_COUNT; i++) particles.push(new Particle());
-
-    function animate() {
-      ctx.clearRect(0, 0, w, h);
-      particles.forEach(p => { p.update(); p.draw(); });
-      // 连线
-      for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-          const dx = particles[i].x - particles[j].x;
-          const dy = particles[i].y - particles[j].y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < MAX_DIST) {
-            ctx.beginPath();
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.strokeStyle = `rgba(147,197,253,${0.15 * (1 - dist / MAX_DIST)})`;
-            ctx.lineWidth = 0.6;
-            ctx.stroke();
-          }
-        }
-      }
-      requestAnimationFrame(animate);
-    }
-    animate();
+// ==================== HEADER SCROLL ====================
+let lastScroll = 0;
+window.addEventListener('scroll', function() {
+  const header = document.getElementById('header');
+  if (window.scrollY > 20) {
+    header.classList.add('scrolled');
+  } else {
+    header.classList.remove('scrolled');
   }
 
-})();
-</script>
+  // Active nav link
+  const sections = document.querySelectorAll('section[id]');
+  const scrollPos = window.scrollY + 100;
+  sections.forEach(function(sec) {
+    const top = sec.offsetTop;
+    const height = sec.offsetHeight;
+    const id = sec.getAttribute('id');
+    if (scrollPos >= top && scrollPos < top + height) {
+      document.querySelectorAll('.nav-links a').forEach(function(a) {
+        a.classList.remove('active');
+        if (a.getAttribute('href') === '#' + id) a.classList.add('active');
+      });
+    }
+  });
 
+  // Reveal animations
+  document.querySelectorAll('.reveal').forEach(function(el) {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight - 60) {
+      el.classList.add('visible');
+    }
+  });
+});
+
+// Trigger initial reveal check
+setTimeout(function() {
+  window.dispatchEvent(new Event('scroll'));
+}, 100);
+
+// ==================== MOBILE NAV ====================
+function toggleMobile() {
+  document.getElementById('mobileMenu').classList.toggle('show');
+}
+function closeMobile() {
+  document.getElementById('mobileMenu').classList.remove('show');
+}
+
+// ==================== SMOOTH SCROLL ====================
+function scrollToSection(id) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  closeMobile();
+}
+
+// ==================== TOAST ====================
+function showToast(msg, type) {
+  type = type || '';
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'toast ' + type;
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(function() {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateX(40px)';
+    toast.style.transition = 'all 0.3s ease';
+    setTimeout(function() { toast.remove(); }, 300);
+  }, 3000);
+}
+
+// ==================== INPUT TABS ====================
+document.querySelectorAll('.input-tab').forEach(function(tab) {
+  tab.addEventListener('click', function() {
+    document.querySelectorAll('.input-tab').forEach(function(t) { t.classList.remove('active'); });
+    document.querySelectorAll('.input-panel').forEach(function(p) { p.classList.remove('active'); });
+    tab.classList.add('active');
+    var panelId = 'panel-' + tab.getAttribute('data-tab');
+    document.getElementById(panelId).classList.add('active');
+  });
+});
+
+// ==================== TEXT INPUT EXAMPLES ====================
+var examples = {
+  cupmat: '一个圆形木质杯垫，直径10cm，厚度5mm，表面雕刻樱花图案，边缘做圆角处理，底部带防滑硅胶垫。材质选用榉木，表面哑光处理。',
+  phonecase: 'TPU软胶手机壳，适用于iPhone 16 Pro，厚度1.2mm，背面支持UV全彩印刷，四角气囊防摔设计，侧边磨砂防滑纹理。',
+  badge: '圆形金属徽章，直径35mm，厚度2mm，材质锌合金，表面镀铬处理，背面蝴蝶扣针，可定制LOGO激光雕刻。',
+  keychain: '亚克力钥匙扣，尺寸50x30mm，厚度5mm，双面UV印刷，顶部金属钥匙环，圆角设计防刮手。',
+  box: '天地盖包装盒，外尺寸200x150x80mm，350g白卡纸，表面覆哑膜，内衬EVA泡棉，支持烫金LOGO。'
+};
+function fillExample(key) {
+  document.getElementById('textInput').value = examples[key] || '';
+  showToast('已填入示例文案');
+}
+
+// ==================== VOICE INPUT ====================
+var isRecording = false;
+var voiceTexts = [
+  '我想要一个木质的杯垫...',
+  '圆形的，直径大概10厘米...',
+  '上面可以刻樱花的图案...',
+  '底部加一个防滑的硅胶垫...'
+];
+var voiceIndex = 0;
+function toggleVoice() {
+  var btn = document.getElementById('voiceBtn');
+  var label = document.getElementById('voiceLabel');
+  var transcript = document.getElementById('voiceTranscript');
+  isRecording = !isRecording;
+  if (isRecording) {
+    btn.classList.add('recording');
+    label.textContent = '正在聆听...点击停止';
+    transcript.textContent = '';
+    voiceIndex = 0;
+    typeVoiceText(transcript);
+  } else {
+    btn.classList.remove('recording');
+    label.textContent = '点击开始语音输入';
+    showToast('语音输入完成！', 'success');
+  }
+}
+function typeVoiceText(el) {
+  if (!isRecording || voiceIndex >= voiceTexts.length) {
+    if (voiceIndex >= voiceTexts.length) {
+      isRecording = false;
+      document.getElementById('voiceBtn').classList.remove('recording');
+      document.getElementById('voiceLabel').textContent = '语音输入完成';
+      showToast('语音识别完成！', 'success');
+    }
+    return;
+  }
+  var text = voiceTexts[voiceIndex];
+  var charIndex = 0;
+  var interval = setInterval(function() {
+    if (!isRecording) { clearInterval(interval); return; }
+    if (charIndex < text.length) {
+      el.textContent += text[charIndex];
+      charIndex++;
+    } else {
+      el.textContent += '\n';
+      clearInterval(interval);
+      voiceIndex++;
+      setTimeout(function() { typeVoiceText(el); }, 500);
+    }
+  }, 80);
+}
+
+// ==================== DRAWING CANVAS ====================
+var canvas, ctx;
+var drawing = false;
+var drawColor = '#1A2332';
+var drawTool = 'pen';
+var startX, startY;
+
+function initCanvas() {
+  canvas = document.getElementById('drawCanvas');
+  if (!canvas) return;
+  ctx = canvas.getContext('2d');
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  canvas.addEventListener('mousedown', onMouseDown);
+  canvas.addEventListener('mousemove', onMouseMove);
+  canvas.addEventListener('mouseup', onMouseUp);
+  canvas.addEventListener('mouseleave', onMouseUp);
+  canvas.addEventListener('touchstart', onTouchStart, { passive: false });
+  canvas.addEventListener('touchmove', onTouchMove, { passive: false });
+  canvas.addEventListener('touchend', onTouchEnd);
+}
+function resizeCanvas() {
+  if (!canvas) return;
+  var rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width;
+  canvas.height = 320;
+}
+function onMouseDown(e) {
+  drawing = true;
+  var rect = canvas.getBoundingClientRect();
+  startX = e.clientX - rect.left;
+  startY = e.clientY - rect.top;
+  if (drawTool === 'pen' || drawTool === 'eraser') {
+    ctx.beginPath();
+    ctx.moveTo(startX, startY);
+  }
+}
+function onMouseMove(e) {
+  if (!drawing) return;
+  var rect = canvas.getBoundingClientRect();
+  var x = e.clientX - rect.left;
+  var y = e.clientY - rect.top;
+  if (drawTool === 'pen') {
+    ctx.strokeStyle = drawColor;
+    ctx.lineWidth = document.getElementById('strokeWidth').value;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineTo(x, y);
+    ctx.stroke();
+  } else if (drawTool === 'eraser') {
+    ctx.strokeStyle = '#F5F7FA';
+    ctx.lineWidth = 20;
+    ctx.lineCap = 'round';
+    ctx.lineTo(x, y);
+    ctx.stroke();
+  }
+}
+function onMouseUp(e) {
+  if (!drawing) return;
+  drawing = false;
+  var rect = canvas.getBoundingClientRect();
+  var x = (e.clientX || 0) - rect.left;
+  var y = (e.clientY || 0) - rect.top;
+  if (drawTool === 'line') {
+    ctx.beginPath();
+    ctx.strokeStyle = drawColor;
+    ctx.lineWidth = document.getElementById('strokeWidth').value;
+    ctx.moveTo(startX, startY);
+    ctx.lineTo(x, y);
+    ctx.stroke();
+  } else if (drawTool === 'rect') {
+    ctx.beginPath();
+    ctx.strokeStyle = drawColor;
+    ctx.lineWidth = document.getElementById('strokeWidth').value;
+    ctx.strokeRect(startX, startY, x - startX, y - startY);
+  } else if (drawTool === 'circle') {
+    ctx.beginPath();
+    ctx.strokeStyle = drawColor;
+    ctx.lineWidth = document.getElementById('strokeWidth').value;
+    var radius = Math.sqrt(Math.pow(x - startX, 2) + Math.pow(y - startY, 2));
+    ctx.arc(startX, startY, radius, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+}
+function onTouchStart(e) {
+  e.preventDefault();
+  var touch = e.touches[0];
+  var rect = canvas.getBoundingClientRect();
+  startX = touch.clientX - rect.left;
+  startY = touch.clientY - rect.top;
+  drawing = true;
+  if (drawTool === 'pen' || drawTool === 'eraser') {
+    ctx.beginPath();
+    ctx.moveTo(startX, startY);
+  }
+}
+function onTouchMove(e) {
+  e.preventDefault();
+  if (!drawing) return;
+  var touch = e.touches[0];
+  var rect = canvas.getBoundingClientRect();
+  var x = touch.clientX - rect.left;
+  var y = touch.clientY - rect.top;
+  if (drawTool === 'pen') {
+    ctx.strokeStyle = drawColor;
+    ctx.lineWidth = document.getElementById('strokeWidth').value;
+    ctx.lineCap = 'round';
+    ctx.lineTo(x, y);
+    ctx.stroke();
+  } else if (drawTool === 'eraser') {
+    ctx.strokeStyle = '#F5F7FA';
+    ctx.lineWidth = 20;
+    ctx.lineCap = 'round';
+    ctx.lineTo(x, y);
+    ctx.stroke();
+  }
+}
+function onTouchEnd(e) {
+  drawing = false;
+}
+function setDrawTool(btn, tool) {
+  drawTool = tool;
+  document.querySelectorAll('.draw-tool').forEach(function(b) { b.classList.remove('active'); });
+  btn.classList.add('active');
+}
+function setDrawColor(color) {
+  drawColor = color;
+}
+function clearCanvas() {
+  if (ctx && canvas) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  showToast('画布已清空');
+}
+
+// ==================== 3D MODEL GENERATION ====================
+var modelData = {
+  params: [
+    { label: '长度', value: '100', unit: 'mm' },
+    { label: '宽度', value: '100', unit: 'mm' },
+    { label: '厚度', value: '5', unit: 'mm' },
+    { label: '直径', value: '100', unit: 'mm' },
+    { label: '孔径', value: '3', unit: 'mm' },
+    { label: '圆角半径', value: '2', unit: 'mm' },
+    { label: '公差', value: '±0.1', unit: 'mm' },
+    { label: '表面粗糙度', value: 'Ra 1.6', unit: 'μm' },
+    { label: '体积', value: '39.27', unit: 'cm³' },
+    { label: '预估重量', value: '42.5', unit: 'g' }
+  ]
+};
+
+function generate3DModel() {
+  var textVal = document.getElementById('textInput').value.trim();
+  if (!textVal) {
+    showToast('请先输入创意描述内容', 'warning');
+    return;
+  }
+
+  // Scroll to model section
+  scrollToSection('model');
+
+  // Show loading
+  document.getElementById('modelPlaceholder').style.display = 'none';
+  document.getElementById('modelResult').style.display = 'none';
+  document.getElementById('modelLoading').classList.add('show');
+
+  var loadingMessages = [
+    '解析创意输入中...',
+    '识别产品形态特征...',
+    '构建三维几何体...',
+    '计算尺寸参数...',
+    '标注公差与精度...',
+    '生成工程图纸...',
+    '模型优化完成！'
+  ];
+  var progress = 0;
+  var fill = document.getElementById('modelLoadingFill');
+  var loadText = document.getElementById('modelLoadingText');
+  var step = 0;
+
+  var interval = setInterval(function() {
+    progress += Math.random() * 15 + 5;
+    if (progress > 100) progress = 100;
+    fill.style.width = progress + '%';
+    if (step < loadingMessages.length) {
+      loadText.textContent = loadingMessages[step];
+      step++;
+    }
+    if (progress >= 100) {
+      clearInterval(interval);
+      setTimeout(function() {
+        document.getElementById('modelLoading').classList.remove('show');
+        showModelResult();
+        showToast('3D模型生成完毕！', 'success');
+      }, 500);
+    }
+  }, 600);
+}
+
+function showModelResult() {
+  var grid = document.getElementById('paramsGrid');
+  grid.innerHTML = '';
+  modelData.params.forEach(function(p) {
+    var card = document.createElement('div');
+    card.className = 'param-card';
+    card.innerHTML = '<div class="param-label">' + p.label + '</div>' +
+      '<div class="param-value">' + p.value + '<span class="param-unit">' + p.unit + '</span></div>';
+    grid.appendChild(card);
+  });
+  document.getElementById('modelResult').style.display = 'block';
+}
+
+function regenerate() {
+  document.getElementById('modelResult').style.display = 'none';
+  document.getElementById('modelPlaceholder').style.display = 'flex';
+  showToast('请修改创意后重新生成');
+  scrollToSection('input');
+}
+
+// ==================== CONFIRM MODAL ====================
+function showConfirmModal() {
+  var body = document.getElementById('confirmBody');
+  var html = '<div style="margin-bottom:16px;font-size:13px;color:var(--text-secondary)">请逐条核对以下参数，确认无误后继续选择材质工艺：</div>';
+  modelData.params.forEach(function(p) {
+    html += '<div class="confirm-item"><span class="confirm-label">' + p.label + '</span><span class="confirm-value">' + p.value + ' ' + p.unit + '</span></div>';
+  });
+  body.innerHTML = html;
+  document.getElementById('confirmModal').classList.add('show');
+}
+function closeConfirmModal() {
+  document.getElementById('confirmModal').classList.remove('show');
+}
+function confirmDrawing() {
+  closeConfirmModal();
+  showToast('图纸已确认！请选择材质工艺', 'success');
+  setTimeout(function() { scrollToSection('material'); }, 500);
+}
+
+// ==================== MATERIAL SELECTION ====================
+var selectedMaterial = null;
+var selectedProcess = null;
+
+function selectMaterial(el, type) {
+  document.querySelectorAll('.material-card').forEach(function(c) { c.classList.remove('selected'); });
+  el.classList.add('selected');
+  selectedMaterial = type;
+  showToast('已选择材质：' + el.querySelector('.material-name').textContent);
+}
+function selectProcess(el, type) {
+  document.querySelectorAll('.process-card').forEach(function(c) { c.classList.remove('selected'); });
+  el.classList.add('selected');
+  selectedProcess = type;
+  showToast('已选择工艺：' + el.querySelector('.process-name').textContent);
+}
+
+// ==================== FACTORY MATCHING ====================
+function matchFactories() {
+  showToast('AI 正在匹配最优工厂...', 'success');
+  var cards = document.querySelectorAll('.factory-card');
+  cards.forEach(function(card, i) {
+    card.style.opacity = '0';
+    card.style.transform = 'translateY(20px)';
+    card.style.transition = 'all 0.4s ease ' + (i * 0.15) + 's';
+    setTimeout(function() {
+      card.style.opacity = '1';
+      card.style.transform = 'translateY(0)';
+    }, 100);
+  });
+}
+
+// ==================== AFTER-SALES ====================
+function submitAftersales() {
+  showToast('售后工单已提交，客服将在10分钟内处理', 'success');
+}
+
+// ==================== INIT ====================
+document.addEventListener('DOMContentLoaded', function() {
+  initCanvas();
+  // Pre-fill tracker
+  var fill = document.getElementById('trackerFill');
+  if (fill) fill.style.width = '40%';
+});
+
+// Close modal on overlay click
+document.getElementById('confirmModal').addEventListener('click', function(e) {
+  if (e.target === this) closeConfirmModal();
+});
+</script>
 </body>
 </html>
